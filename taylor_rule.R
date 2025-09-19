@@ -2,9 +2,10 @@ library(tidyverse)
 library(lubridate)
 library(tsibble)
 library(rbcb)
+library(ivreg)
 
-exp_inf <- rbcb::get_twelve_months_inflation_expectations(indic = "IPCA") |> 
-  filter(base == 0) |> 
+exp_inf <- rbcb::get_twelve_months_inflation_expectations(indic = "IPCA") |>
+  filter(base == 0) |>
   group_by(date_ref = format(date, "%Y-%m")) |>
   summarise(ipca_exp_12m = last(median)) |>
   ungroup()
@@ -19,7 +20,7 @@ copom_agenda <- "https://www.bcb.gov.br/api/servico/sitebcb/agendas/itemmaisvelh
   chuck("conteudo") |>
   as_tibble()
 
-selic_expec <- get_selic_market_expectations() |> 
+selic_expec <- get_selic_market_expectations() |>
   filter(base == 0)
 
 selic_expec_dates <- selic_expec |>
@@ -71,7 +72,7 @@ selic_expec <- selic_expec |>
   ) |>
   group_by(date_ref = format(ano_mes, "%Y-%m")) |>
   filter(data_expectativa == max(data_expectativa)) |>
-  ungroup() |> 
+  ungroup() |>
   mutate(
     date_ref = date_ref,
     selic_expec = median,
@@ -79,7 +80,7 @@ selic_expec <- selic_expec |>
   )
 
 metas_anuais <- tibble::tribble(
-  ~ano, ~meta_pct,
+  ~ano, ~meta,
   1999, 8.00,
   2000, 6.00,
   2001, 4.00,
@@ -115,8 +116,202 @@ datas_mensais <- tibble(
 metas_mensais <- datas_mensais |> 
   mutate(
     ano = year(data),
-    data_ref = format(data, "%Y-%m")) |> 
+    date_ref = format(data, "%Y-%m")) |> 
   left_join(metas_anuais, by = "ano") |> 
-  select(data_ref, meta_ipca=meta)
+  select(date_ref, meta_ipca=meta)
+
+selic1 <- rbcb::get_series(
+    code = c("selic" = 432),
+    start_date = "2001-01-01",
+    end_date = "2005-12-31"
+  ) |>
+  mutate(
+    date_ref = format(date, "%Y-%m")
+  ) |>
+  group_by(date_ref) |>
+  summarise(
+    selic = last(selic)
+  ) |>
+  ungroup()
+
+selic2 <- rbcb::get_series(
+    code = c("selic" = 432),
+    start_date = "2006-01-01",
+    end_date = "2010-12-31"
+  ) |>
+  mutate(
+    date_ref = format(date, "%Y-%m")
+  ) |>
+  group_by(date_ref) |>
+  summarise(
+    selic = last(selic)
+  ) |>
+  ungroup()
+
+selic3 <- rbcb::get_series(
+    code = c("selic" = 432),
+    start_date = "2011-01-01",
+    end_date = "2015-12-31"
+  ) |>
+  mutate(
+    date_ref = format(date, "%Y-%m")
+  ) |>
+  group_by(date_ref) |>
+  summarise(
+    selic = last(selic)
+  ) |>
+  ungroup()
+
+selic4 <- rbcb::get_series(
+    code = c("selic" = 432),
+    start_date = "2016-01-01",
+    end_date = "2020-12-31"
+  ) |>
+  mutate(
+    date_ref = format(date, "%Y-%m")
+  ) |>
+  group_by(date_ref) |>
+  summarise(
+    selic = last(selic)
+  ) |>
+  ungroup()
+
+selic5 <- rbcb::get_series(
+    code = c("selic" = 432),
+    start_date = "2021-01-01",
+    end_date = "2025-08-29"
+  ) |> 
+  mutate(
+    date_ref = format(date, "%Y-%m")
+  ) |>
+  group_by(date_ref) |>
+  summarise(
+    selic = last(selic)
+  ) |>
+  ungroup()
+
+selic <- bind_rows(
+  selic1,
+  selic2,
+  selic3,
+  selic4,
+  selic5
+)
+
+ibc <- rbcb::get_series(
+  code = c(
+    "ibc_ex_agro" = 29608,
+    "ibc_br" = 24364
+  )
+) |>
+  reduce(full_join, by = "date") |>
+  mutate(
+    date_ref = format(date, "%Y-%m"),
+    ln_ibc_br = log(ibc_br),
+    ln_ibc_ex_agro = log(ibc_ex_agro),
+    hiato_ex_agro = mFilter::hpfilter(
+      ln_ibc_ex_agro,
+      freq = 129600
+    )$cycle*100,
+    hiato = mFilter::hpfilter(
+      log(ibc_br),
+      freq = 129600
+    )$cycle*100
+  )
+
+dados_reg <- metas_mensais |> 
+  left_join(selic, by = "date_ref") |> 
+  left_join(exp_inf, by = "date_ref") |> 
+  left_join(selic_expec, by = "date_ref") |> 
+  left_join(ibc, by = "date_ref") |> 
+  mutate(selic_expec = case_when(
+    date_ref == "2006-09" ~ 12.88,
+    .default = selic_expec
+  )) |> 
+  drop_na() |> 
+  mutate(
+    rr_ex_ante = selic_expec - ipca_exp_12m,
+    rr_trend = mFilter::hpfilter(
+      selic_expec - ipca_exp_12m,
+      freq = 129600
+    )$trend,
+    selic_lag1 = lag(selic, 1),
+    selic_lag2 = lag(selic, 2),
+    juros_gap = selic - (rr_trend + meta_ipca),
+    juros_gap_lag1 = selic_lag1 - (rr_trend + meta_ipca),
+    juros_gap_lag2 = selic_lag2 - (rr_trend + meta_ipca),
+    inf_gap = ipca_exp_12m - meta_ipca,
+    inf_gap_lag1 = lag(inf_gap, 1),
+    juros_gap_lag3 = lag(juros_gap, 3),
+    hiato_lag1 = lag(hiato, 1),
+    hiato_ex_agro_lag1 = lag(hiato_ex_agro, 1)
+  ) |> 
+  na.omit()
+
+ols_model <- lm(juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap, data = dados_reg)
+summary(ols_model)
+
+coefs_ols <- coef(ols_model)
+theta1_ols <- coefs_ols["juros_gap_lag1"]
+theta2_ols <- coefs_ols["juros_gap_lag2"]
+gamma_ols <- coefs_ols["inf_gap"]
+theta3_ols <- gamma_ols / (1 - theta1_ols - theta2_ols)
+cat("\n--- Parâmetros Estruturais (OLS) ---\n")
+cat("Theta 1 (inércia 1):", round(theta1_ols, 3), "\n")
+cat("Theta 2 (inércia 2):", round(theta2_ols, 3), "\n")
+cat("Theta 3 (resposta à inflação):", round(theta3_ols, 3), "\n")
 
 
+tsls_model <- ivreg(juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap | 
+                                juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + juros_gap_lag3,
+                    data = dados_reg)
+summary(tsls_model)
+
+# Recuperando os parâmetros estruturais a partir do 2SLS
+coefs_2sls <- coef(tsls_model)
+theta1_2sls <- coefs_2sls["juros_gap_lag1"]
+theta2_2sls <- coefs_2sls["juros_gap_lag2"]
+gamma_2sls <- coefs_2sls["inf_gap"]
+
+theta3_2sls <- gamma_2sls / (1 - theta1_2sls - theta2_2sls)
+
+cat("\n--- Parâmetros Estruturais (2SLS) ---\n")
+cat("Theta 1 (inércia 1):", round(theta1_2sls, 3), "\n")
+cat("Theta 2 (inércia 2):", round(theta2_2sls, 3), "\n")
+cat("Theta 3 (resposta à inflação):", round(theta3_2sls, 3), "\n")
+
+
+
+
+
+
+
+
+ols_model_hiato <- lm(juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato, 
+                      data = dados_reg)
+summary(ols_model_hiato)
+
+# Recuperando os parâmetros
+coefs_ols_h <- coef(ols_model_hiato)
+theta1_ols_h <- coefs_ols_h["juros_gap_lag1"]
+theta2_ols_h <- coefs_ols_h["juros_gap_lag2"]
+gamma_pi_ols_h <- coefs_ols_h["inf_gap"]
+gamma_y_ols_h <- coefs_ols_h["hiato"]
+
+theta3_ols_h <- gamma_pi_ols_h / (1 - theta1_ols_h - theta2_ols_h)
+theta4_ols_h <- gamma_y_ols_h / (1 - theta1_ols_h - theta2_ols_h)
+
+cat("\n--- Parâmetros Estruturais (OLS) ---\n")
+cat("Theta 1 (inércia 1):", round(theta1_ols_h, 3), "\n")
+cat("Theta 2 (inércia 2):", round(theta2_ols_h, 3), "\n")
+cat("Theta 3 (resposta à inflação):", round(theta3_ols_h, 3), "\n")
+cat("Theta 4 (resposta ao hiato):", round(theta4_ols_h, 3), "\n")
+
+lmtest::bptest(ols_model_hiato)
+lmtest::dwtest(ols_model_hiato)
+
+
+library(sandwich)
+library(lmtest)
+
+coeftest(ols_model_hiato, vcov = vcovHAC(ols_model_hiato))
