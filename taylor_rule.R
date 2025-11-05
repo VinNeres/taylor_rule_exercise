@@ -1,13 +1,17 @@
 ## packages
-library(tidyverse)
-library(lubridate)
-library(tsibble)
-library(rbcb)
-library(ivreg)
-library(sandwich)
-library(lmtest)
-library(quantreg)
-library(gmm)
+## packages
+pacman::p_load(
+  tidyverse,
+  lubridate,
+  tsibble,
+  rbcb,
+  ivreg,
+  sandwich,
+  lmtest,
+  quantreg,
+  gmm,
+  ivreg
+)
 
 ## inflation_expectations_12_months_ahead
 exp_inf <- rbcb::get_twelve_months_inflation_expectations(indic = "IPCA") |> 
@@ -392,89 +396,6 @@ lmtest::bgtest(ols_model3)
 shapiro.test(residuals(ols_model3))
 coeftest(ols_model3, vcov = NeweyWest(ols_model3))
 
-# ## ols_model1_response_to_inflation_gap
-# ols_model1 <- lm(
-#   juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap ,
-#   data = dados_reg_adj
-# )
-# summary(ols_model1)
-
-# coefs_ols1 <- coef(ols_model1)
-# theta1_ols1 <- coefs_ols1["juros_gap_lag1"]
-# theta2_ols1 <- coefs_ols1["juros_gap_lag2"]
-# gamma_ols1 <- coefs_ols1["inf_gap"]
-# theta3_ols1 <- gamma_ols1 / (1 - theta1_ols1 - theta2_ols1)
-# cat("\n--- Parâmetros Estruturais (OLS) ---\n")
-# cat("Theta 1 (inércia 1):", round(theta1_ols1, 3), "\n")
-# cat("Theta 2 (inércia 2):", round(theta2_ols1, 3), "\n")
-# cat("Theta 3 (resposta à inflação):", round(theta3_ols1, 3), "\n")
-
-# lmtest::bptest(ols_model1)
-# lmtest::dwtest(ols_model1)
-# lmtest::bgtest(ols_model1)
-# shapiro.test(residuals(ols_model1))
-# coeftest(ols_model1, vcov = NeweyWest(ols_model1))
-
-# ## ols_model2_response_to_inflation_gap_and_output_gap
-# ols_model2 <- lm(
-#   juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1,
-#   data = dados_reg_adj
-# )
-# summary(ols_model2)
-
-# coefs_ols2 <- coef(ols_model2)
-# theta1_ols2 <- coefs_ols2["juros_gap_lag1"]
-# theta2_ols2 <- coefs_ols2["juros_gap_lag2"]
-# gamma_pi_ols2 <- coefs_ols2["inf_gap"]
-# gamma_y_ols2 <- coefs_ols2["hiato_ex_agro_lag1"]
-
-# theta3_ols2 <- gamma_pi_ols2 / (1 - theta1_ols2 - theta2_ols2)
-# theta4_ols2 <- gamma_y_ols2 / (1 - theta1_ols2 - theta2_ols2)
-
-# cat("\n--- Parâmetros Estruturais (OLS) ---\n")
-# cat("Theta 1 (inércia 1):", round(theta1_ols2, 3), "\n")
-# cat("Theta 2 (inércia 2):", round(theta2_ols2, 3), "\n")
-# cat("Theta 3 (resposta à inflação):", round(theta3_ols2, 3), "\n")
-# cat("Theta 4 (resposta ao hiato):", round(theta4_ols2, 3), "\n")
-
-# lmtest::bptest(ols_model2)
-# lmtest::dwtest(ols_model2)
-# lmtest::bgtest(ols_model2)
-# shapiro.test(residuals(ols_model2))
-# coeftest(ols_model2, vcov = NeweyWest(ols_model2))
-
-# ## ols_model3_response_to_all_before_and_exchange_rate_gap
-# ols_model3 <- lm(
-#   juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1 + usdbrl_gap_lag5,
-#   data = dados_reg_adj
-# )
-# summary(ols_model3)
-
-# # Recuperando os parâmetros
-# coefs_ols3 <- coef(ols_model3)
-# theta1_ols3 <- coefs_ols3["juros_gap_lag1"]
-# theta2_ols3 <- coefs_ols3["juros_gap_lag2"]
-# gamma_pi_ols3 <- coefs_ols3["inf_gap"]
-# gamma_y_ols3 <- coefs_ols3["hiato_ex_agro_lag1"]
-# gamma_er_ols3 <- coefs_ols3["usdbrl_gap_lag5"]
-
-# theta3_ols3 <- gamma_pi_ols3 / (1 - theta1_ols3 - theta2_ols3)
-# theta4_ols3 <- gamma_y_ols3 / (1 - theta1_ols3 - theta2_ols3)
-# theta5_ols3 <- gamma_er_ols3 / (1 - theta1_ols3 - theta2_ols3)
-
-# cat("\n--- Parâmetros Estruturais (OLS) ---\n")
-# cat("Theta 1 (inércia 1):", round(theta1_ols3, 3), "\n")
-# cat("Theta 2 (inércia 2):", round(theta2_ols3, 3), "\n")
-# cat("Theta 3 (resposta à inflação):", round(theta3_ols3, 3), "\n")
-# cat("Theta 4 (resposta ao hiato):", round(theta4_ols3, 3), "\n")
-# cat("Theta 5 (resposta ao desvio do câmbio):", round(theta5_ols3, 3), "\n")
-
-# lmtest::bptest(ols_model3)
-# lmtest::dwtest(ols_model3)
-# lmtest::bgtest(ols_model3)
-# shapiro.test(residuals(ols_model3))
-# coeftest(ols_model3, vcov = NeweyWest(ols_model3))
-
 ## qr_model1_response_to_inflation_gap
 qr_model1 <- rq(
   juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap,
@@ -616,112 +537,75 @@ cat("Theta 5 (resposta ao câmbio) P50:", round(theta5_qr3_50, 3), "\n")
 cat("Theta 5 (resposta ao câmbio) P75:", round(theta5_qr3_75, 3), "\n")
 
 
-
-## ==============================================================================
-## GMM MODEL 1: Response to Inflation Gap
-## ==============================================================================
-
-# Define instruments: lags of endogenous variables + exogenous variables
-# Instruments for inf_gap: lags 2-4 of inflation, lags 3-4 of juros_gap
-# Keep juros_gap_lag1 and juros_gap_lag2 as predetermined (weakly exogenous)
-
+## gmm_model1_response_to_inflation_gap
 gmm_model1 <- gmm(
   juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap,
-  x = ~ juros_gap_lag1 + juros_gap_lag2 + juros_gap_lag3 + juros_gap_lag4 + 
-       inf_gap_lag2 + inf_gap_lag3 + inf_gap_lag4,
-  data = dados_reg_adj,
-  vcov = "HAC",
-  kernel = "Bartlett"
+  ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2, 
+  data = dados_reg_adj
 )
-
 summary(gmm_model1)
 
-# Extract coefficients
 coefs_gmm1 <- coef(gmm_model1)
 theta1_gmm1 <- coefs_gmm1["juros_gap_lag1"]
 theta2_gmm1 <- coefs_gmm1["juros_gap_lag2"]
 gamma_gmm1 <- coefs_gmm1["inf_gap"]
-
-# Structural parameters
 theta3_gmm1 <- gamma_gmm1 / (1 - theta1_gmm1 - theta2_gmm1)
 
-cat("\n--- Parâmetros Estruturais (GMM Model 1) ---\n")
-cat("Theta 1 (inércia 1):", round(theta1_gmm1, 3), "\n")
-cat("Theta 2 (inércia 2):", round(theta2_gmm1, 3), "\n")
-cat("Theta 3 (resposta à inflação):", round(theta3_gmm1, 3), "\n")
+cat("\n--- Structural Parameters (GMM) ---\n")
+cat("Theta 1 (inertia 1):", round(theta1_gmm1, 3), "\n")
+cat("Theta 2 (inertia 2):", round(theta2_gmm1, 3), "\n")
+cat("Theta 3 (response to inflation):", round(theta3_gmm1, 3), "\n")
 
-# Test of overidentifying restrictions (J-test / Hansen test)
-cat("\n--- Teste J de Sobreidentificação ---\n")
-specTest(gmm_model1)
-
-# Compare with OLS
-cat("\n--- Comparação OLS vs GMM (Modelo 1) ---\n")
-cat("OLS - Theta 3:", round(theta3_ols1, 3), "\n")
-cat("GMM - Theta 3:", round(theta3_gmm1, 3), "\n")
-cat("Diferença (viés OLS):", round(theta3_ols1 - theta3_gmm1, 3), "\n")
-
-## ==============================================================================
-## GMM MODEL 2: Response to Inflation Gap and Output Gap
-## ==============================================================================
-
-gmm_model2 <- gmm(
-  juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1,
-  x = ~ juros_gap_lag1 + juros_gap_lag2 + juros_gap_lag3 + juros_gap_lag4 + 
-       inf_gap_lag2 + inf_gap_lag3 + inf_gap_lag4 + 
-       hiato_ex_agro_lag2 + hiato_ex_agro_lag3,
-  data = dados_reg_adj,
-  vcov = "HAC",
-  kernel = "Bartlett"
+# iv model to test weak instruments
+iv_model1 <- ivreg(
+  juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap |
+    juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2,
+  data = dados_reg_adj
 )
 
+summary(iv_model1, diagnostics = TRUE)
+
+
+## gmm_model2_response_to_inflation_gap_and_output_gap
+gmm_model2 <- gmm(
+  juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1,
+  ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3,
+   data = dados_reg_adj
+  )
 summary(gmm_model2)
 
-# Extract coefficients
 coefs_gmm2 <- coef(gmm_model2)
 theta1_gmm2 <- coefs_gmm2["juros_gap_lag1"]
 theta2_gmm2 <- coefs_gmm2["juros_gap_lag2"]
 gamma_pi_gmm2 <- coefs_gmm2["inf_gap"]
 gamma_y_gmm2 <- coefs_gmm2["hiato_ex_agro_lag1"]
 
-# Structural parameters
 theta3_gmm2 <- gamma_pi_gmm2 / (1 - theta1_gmm2 - theta2_gmm2)
 theta4_gmm2 <- gamma_y_gmm2 / (1 - theta1_gmm2 - theta2_gmm2)
 
-cat("\n--- Parâmetros Estruturais (GMM Model 2) ---\n")
-cat("Theta 1 (inércia 1):", round(theta1_gmm2, 3), "\n")
-cat("Theta 2 (inércia 2):", round(theta2_gmm2, 3), "\n")
-cat("Theta 3 (resposta à inflação):", round(theta3_gmm2, 3), "\n")
-cat("Theta 4 (resposta ao hiato):", round(theta4_gmm2, 3), "\n")
+cat("\n--- Structural Parameters (GMM) ---\n")
+cat("Theta 1 (inertia 1):", round(theta1_gmm2, 3), "\n")
+cat("Theta 2 (inertia 2):", round(theta2_gmm2, 3), "\n")
+cat("Theta 3 (response to inflation):", round(theta3_gmm2, 3), "\n")
+cat("Theta 4 (response to output gap):", round(theta4_gmm2, 3), "\n")
 
-# Test of overidentifying restrictions
-cat("\n--- Teste J de Sobreidentificação ---\n")
-specTest(gmm_model2)
-
-# Compare with OLS
-cat("\n--- Comparação OLS vs GMM (Modelo 2) ---\n")
-cat("OLS - Theta 3:", round(theta3_ols2, 3), " | GMM:", round(theta3_gmm2, 3), 
-    " | Diferença:", round(theta3_ols2 - theta3_gmm2, 3), "\n")
-cat("OLS - Theta 4:", round(theta4_ols2, 3), " | GMM:", round(theta4_gmm2, 3), 
-    " | Diferença:", round(theta4_ols2 - theta4_gmm2, 3), "\n")
-
-## ==============================================================================
-## GMM MODEL 3: Response to Inflation, Output Gap, and Exchange Rate
-## ==============================================================================
-
-gmm_model3 <- gmm(
-  juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1 + usdbrl_gap_lag5,
-  x = ~ juros_gap_lag1 + juros_gap_lag2 + juros_gap_lag3 + juros_gap_lag4 + 
-       inf_gap_lag2 + inf_gap_lag3 + inf_gap_lag4 + 
-       hiato_ex_agro_lag2 + hiato_ex_agro_lag3 + 
-       usdbrl_gap_lag6 + usdbrl_gap_lag7 + usdbrl_gap_lag8,
-  data = dados_reg_adj,
-  vcov = "HAC",
-  kernel = "Bartlett"
+# iv model to test weak instruments
+iv_model2 <- ivreg(
+  juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1 |
+    juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3,
+  data = dados_reg_adj
 )
 
+summary(iv_model2, diagnostics = TRUE)
+
+## gmm_model3_response_to_all_before_and_exchange_rate_gap
+gmm_model3 <- gmm(
+  juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1 + usdbrl_gap_lag5,
+  ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3 + usdbrl_gap_lag6 + usdbrl_gap_lag7,
+   data = dados_reg_adj
+  )
 summary(gmm_model3)
 
-# Extract coefficients
 coefs_gmm3 <- coef(gmm_model3)
 theta1_gmm3 <- coefs_gmm3["juros_gap_lag1"]
 theta2_gmm3 <- coefs_gmm3["juros_gap_lag2"]
@@ -729,135 +613,158 @@ gamma_pi_gmm3 <- coefs_gmm3["inf_gap"]
 gamma_y_gmm3 <- coefs_gmm3["hiato_ex_agro_lag1"]
 gamma_er_gmm3 <- coefs_gmm3["usdbrl_gap_lag5"]
 
-# Structural parameters
 theta3_gmm3 <- gamma_pi_gmm3 / (1 - theta1_gmm3 - theta2_gmm3)
 theta4_gmm3 <- gamma_y_gmm3 / (1 - theta1_gmm3 - theta2_gmm3)
 theta5_gmm3 <- gamma_er_gmm3 / (1 - theta1_gmm3 - theta2_gmm3)
 
-cat("\n--- Parâmetros Estruturais (GMM Model 3) ---\n")
-cat("Theta 1 (inércia 1):", round(theta1_gmm3, 3), "\n")
-cat("Theta 2 (inércia 2):", round(theta2_gmm3, 3), "\n")
-cat("Theta 3 (resposta à inflação):", round(theta3_gmm3, 3), "\n")
-cat("Theta 4 (resposta ao hiato):", round(theta4_gmm3, 3), "\n")
-cat("Theta 5 (resposta ao câmbio):", round(theta5_gmm3, 3), "\n")
+cat("\n--- Structural Parameters (GMM) ---\n")
+cat("Theta 1 (inertia 1):", round(theta1_gmm3, 3), "\n")
+cat("Theta 2 (inertia 2):", round(theta2_gmm3, 3), "\n")
+cat("Theta 3 (response to inflation):", round(theta3_gmm3, 3), "\n")
+cat("Theta 4 (response to output gap):", round(theta4_gmm3, 3), "\n")
+cat("Theta 5 (response to exchange rate deviation):", round(theta5_gmm3, 3), "\n")
 
-# Test of overidentifying restrictions
-cat("\n--- Teste J de Sobreidentificação ---\n")
-specTest(gmm_model3)
-
-# Compare with OLS
-cat("\n--- Comparação OLS vs GMM (Modelo 3) ---\n")
-cat("OLS - Theta 3:", round(theta3_ols3, 3), " | GMM:", round(theta3_gmm3, 3), 
-    " | Diferença:", round(theta3_ols3 - theta3_gmm3, 3), "\n")
-cat("OLS - Theta 4:", round(theta4_ols3, 3), " | GMM:", round(theta4_gmm3, 3), 
-    " | Diferença:", round(theta4_ols3 - theta4_gmm3, 3), "\n")
-cat("OLS - Theta 5:", round(theta5_ols3, 3), " | GMM:", round(theta5_gmm3, 3), 
-    " | Diferença:", round(theta5_ols3 - theta5_gmm3, 3), "\n")
-
-## ==============================================================================
-## INSTRUMENT STRENGTH TESTS (First Stage F-statistics approximation)
-## ==============================================================================
-
-# For GMM Model 3 - Test instrument strength manually
-# First stage for inf_gap
-first_stage_inf <- lm(
-  inf_gap ~ juros_gap_lag1 + juros_gap_lag2 + juros_gap_lag3 + juros_gap_lag4 + 
-           inf_gap_lag2 + inf_gap_lag3 + inf_gap_lag4 + 
-           hiato_ex_agro_lag2 + hiato_ex_agro_lag3 + 
-           usdbrl_gap_lag6 + usdbrl_gap_lag7 + usdbrl_gap_lag8,
+# iv model to test weak instruments
+iv_model3 <- ivreg(
+  juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1 + usdbrl_gap_lag5 |
+    juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3 + usdbrl_gap_lag6 + usdbrl_gap_lag7,
   data = dados_reg_adj
 )
 
-# F-test for excluded instruments
-excluded_instruments_inf <- c("inf_gap_lag2", "inf_gap_lag3", "inf_gap_lag4",
-                              "juros_gap_lag3", "juros_gap_lag4")
-waldtest(first_stage_inf, test = "F", 
-         vcov = vcovHAC(first_stage_inf))
+summary(iv_model3, diagnostics = TRUE)
 
-cat("\n--- Teste de Força dos Instrumentos (Primeira Etapa: inf_gap) ---\n")
-cat("F-statistic:", round(summary(first_stage_inf)$fstatistic[1], 2), "\n")
-cat("Regra prática: F > 10 indica instrumentos fortes\n")
 
-# First stage for hiato_ex_agro_lag1
-first_stage_hiato <- lm(
-  hiato_ex_agro_lag1 ~ juros_gap_lag1 + juros_gap_lag2 + juros_gap_lag3 + juros_gap_lag4 + 
-                       inf_gap_lag2 + inf_gap_lag3 + inf_gap_lag4 + 
-                       hiato_ex_agro_lag2 + hiato_ex_agro_lag3 + 
-                       usdbrl_gap_lag6 + usdbrl_gap_lag7 + usdbrl_gap_lag8,
-  data = dados_reg_adj
-)
 
-cat("\n--- Teste de Força dos Instrumentos (Primeira Etapa: hiato) ---\n")
-cat("F-statistic:", round(summary(first_stage_hiato)$fstatistic[1], 2), "\n")
+gmm_qr <- function(
+  formula,
+  instruments = NULL,
+  data,
+  tau,
+  W = NULL,
+  initial_beta = NULL,
+  two_step = TRUE,
+  max_iter_optim = 10000, # Aumentado para dar mais chance ao Nelder-Mead
+  optimizer = "Nelder-Mead" # <<< MUDANÇA CRÍTICA: Default alterado
+) {
+  # --- 0. Dependências e Avisos Iniciais ---
+  require(quantreg)
+  require(MASS)
+  
+  if (optimizer == "BFGS") {
+    warning("BFGS é um otimizador baseado em gradiente e pode ter dificuldades com a função objetivo não-suave do QGMM. 'Nelder-Mead' é a opção recomendada e padrão.")
+  }
 
-## ==============================================================================
-## SUMMARY TABLE: OLS vs GMM
-## ==============================================================================
+  # --- 1. Preparação dos Dados ---
+  mf <- model.frame(formula, data = data, na.action = na.pass)
+  y_full <- model.response(mf)
+  X_full <- model.matrix(formula, data = mf)
+  if (!is.null(instruments)) {
+    if (!inherits(instruments, "formula")) stop("'instruments' must be a formula")
+    Z_full <- model.matrix(instruments, data = data, na.action = na.pass)
+  } else {
+    Z_full <- X_full
+  }
+  complete_obs_idx <- which(complete.cases(y_full, X_full, Z_full))
+  y <- y_full[complete_obs_idx]
+  X <- X_full[complete_obs_idx, , drop = FALSE]
+  Z <- Z_full[complete_obs_idx, , drop = FALSE]
+  y <- as.vector(y)
+  n <- length(y)
+  k_X <- ncol(X)
+  k_Z <- ncol(Z)
+  if (k_Z < k_X) stop("Modelo sub-identificado.")
 
-cat("\n")
-cat("================================================================================\n")
-cat("                    RESUMO COMPARATIVO: OLS vs GMM                             \n")
-cat("================================================================================\n")
-cat("\n")
-cat("MODELO 1 (Inflação apenas)\n")
-cat("----------------------------\n")
-cat(sprintf("%-30s %8s %8s %10s\n", "Parâmetro", "OLS", "GMM", "Viés (%)"))
-cat(sprintf("%-30s %8.3f %8.3f %10.1f%%\n", 
-    "Theta 3 (resp. inflação)", theta3_ols1, theta3_gmm1, 
-    100*(theta3_ols1/theta3_gmm1 - 1)))
-cat("\n")
+  # --- 2. Valores Iniciais e Funções Internas ---
+  if (is.null(initial_beta)) {
+    initial_beta <- suppressWarnings(quantreg::rq.fit.br(X, y, tau = tau))$coefficients
+  }
+  if (length(initial_beta) != k_X) stop("Comprimento de initial_beta incompatível.")
+  
+  individual_moments <- function(beta, y, X, Z) {
+    u <- y - X %*% beta
+    psi <- tau - (u < 0)
+    Z * matrix(psi, nrow = n, ncol = k_Z, byrow = FALSE)
+  }
+  
+  gmm_objective <- function(beta, y, X, Z, W) {
+    g_mat <- individual_moments(beta, y, X, Z)
+    g_bar <- colMeans(g_mat, na.rm = TRUE)
+    as.numeric(t(g_bar) %*% W %*% g_bar)
+  }
 
-cat("MODELO 2 (Inflação + Hiato)\n")
-cat("----------------------------\n")
-cat(sprintf("%-30s %8s %8s %10s\n", "Parâmetro", "OLS", "GMM", "Viés (%)"))
-cat(sprintf("%-30s %8.3f %8.3f %10.1f%%\n", 
-    "Theta 3 (resp. inflação)", theta3_ols2, theta3_gmm2, 
-    100*(theta3_ols2/theta3_gmm2 - 1)))
-cat(sprintf("%-30s %8.3f %8.3f %10.1f%%\n", 
-    "Theta 4 (resp. hiato)", theta4_ols2, theta4_gmm2, 
-    100*(theta4_ols2/theta4_gmm2 - 1)))
-cat("\n")
+  # --- 3. Estimação Passo 1 ---
+  if (is.null(W)) {
+    W1 <- diag(k_Z)
+  } else {
+    W1 <- W
+    two_step <- FALSE
+  }
+  
+  opt_result1 <- optim(par = initial_beta, fn = gmm_objective, y = y, X = X, Z = Z, W = W1,
+                       method = optimizer, control = list(maxit = max_iter_optim))
+  
+  # AVISO DE CONVERGÊNCIA
+  if (opt_result1$convergence != 0) {
+    warning("Passo 1: O otimizador pode não ter convergido. Código de convergência: ", opt_result1$convergence)
+  }
+  
+  beta1 <- opt_result1$par
+  names(beta1) <- colnames(X)
 
-cat("MODELO 3 (Inflação + Hiato + Câmbio)\n")
-cat("--------------------------------------\n")
-cat(sprintf("%-30s %8s %8s %10s\n", "Parâmetro", "OLS", "GMM", "Viés (%)"))
-cat(sprintf("%-30s %8.3f %8.3f %10.1f%%\n", 
-    "Theta 3 (resp. inflação)", theta3_ols3, theta3_gmm3, 
-    100*(theta3_ols3/theta3_gmm3 - 1)))
-cat(sprintf("%-30s %8.3f %8.3f %10.1f%%\n", 
-    "Theta 4 (resp. hiato)", theta4_ols3, theta4_gmm3, 
-    100*(theta4_ols3/theta4_gmm3 - 1)))
-cat(sprintf("%-30s %8.3f %8.3f %10.1f%%\n", 
-    "Theta 5 (resp. câmbio)", theta5_ols3, theta5_gmm3, 
-    100*(theta5_ols3/theta5_gmm3 - 1)))
-cat("\n")
-cat("================================================================================\n")
-cat("Nota: Viés (%) = 100 × (OLS/GMM - 1)\n")
-cat("      Valores positivos indicam que OLS superestima o parâmetro\n")
-cat("================================================================================\n")
+  if (!two_step) {
+    # Retorno para o caso de um passo
+    # ... (código existente)
+    return(result)
+  }
 
-## ==============================================================================
-## NOTES ON IMPLEMENTATION
-## ==============================================================================
-# 
-# 1. INSTRUMENT CHOICE:
-#    - inf_gap: instrumented with lags 2-4 (contemporary value is endogenous)
-#    - hiato_ex_agro_lag1: instrumented with lags 2-3 (lag 1 may still be endogenous)
-#    - usdbrl_gap_lag5: instrumented with lags 6-8 (lag 5 is already predetermined)
-#    - juros_gap_lag1, lag2: treated as predetermined (weakly exogenous)
-#    - juros_gap_lag3, lag4: used as additional instruments
-#
-# 2. HAC STANDARD ERRORS:
-#    - Bartlett kernel with automatic bandwidth selection
-#    - Robust to heteroskedasticity and autocorrelation
-#
-# 3. J-TEST INTERPRETATION:
-#    - H0: overidentifying restrictions are valid (instruments are exogenous)
-#    - Fail to reject H0 → instruments pass validity test
-#    - Reject H0 → some instruments may be invalid
-#
-# 4. EXPECTED RESULTS:
-#    - GMM should yield LOWER estimates for theta3 (inflation response)
-#    - OLS upward bias is due to simultaneity: high inflation → high rates
-#    - GMM corrects for this using lagged instruments
-#
+  # --- 4. Estimação Passo 2 ---
+  g_hat <- individual_moments(beta1, y, X, Z)
+  S_hat <- crossprod(g_hat) / n # Isso já é o estimador robusto
+  
+  # VERIFICAÇÃO DE ESTABILIDADE NUMÉRICA PARA S_hat
+  cond_num_S <- kappa(S_hat)
+  if (cond_num_S > 1e10) {
+    warning("S_hat é quase singular (número de condição alto: ", format(cond_num_S, scientific = TRUE), 
+            "). Isso pode indicar instrumentos fracos ou multicolinearidade. Resultados podem ser instáveis.")
+  }
+  
+  W2 <- tryCatch({ solve(S_hat) }, error = function(e) {
+    warning("S_hat é singular, usando a pseudo-inversa de Moore-Penrose.")
+    MASS::ginv(S_hat)
+  })
+  
+  # VERIFICAÇÃO DE ESTABILIDADE NUMÉRICA PARA W2
+  if (any(!is.finite(W2))) {
+    warning("A matriz de ponderação W2 contém valores não-finitos após a inversão. Tentando novamente com a pseudo-inversa.")
+    W2 <- MASS::ginv(S_hat)
+  }
+  
+  opt_result2 <- optim(par = beta1, fn = gmm_objective, y = y, X = X, Z = Z, W = W2,
+                       method = optimizer, control = list(maxit = max_iter_optim))
+  
+  # AVISO DE CONVERGÊNCIA
+  if (opt_result2$convergence != 0) {
+    warning("Passo 2: O otimizador pode não ter convergido. Código de convergência: ", opt_result2$convergence)
+  }
+  
+  beta2 <- opt_result2$par
+  names(beta2) <- colnames(X)
+
+  # --- 5. Retorno do Objeto Final ---
+  result <- list(
+    coefficients = beta2,
+    fitted.values = as.vector(X %*% beta2),
+    residuals = as.vector(y - X %*% beta2),
+    W = W2,
+    S_hat = S_hat,
+    objective_value = opt_result2$value,
+    convergence_step1 = opt_result1$convergence,
+    convergence_step2 = opt_result2$convergence,
+    beta_step1 = beta1,
+    call_args = list(formula=formula, instruments=instruments, tau=tau, 
+                     X_final=X, y_final=y, Z_final=Z, n_obs_final=n)
+  )
+  
+  class(result) <- "gmm_qr"
+  return(result)
+}

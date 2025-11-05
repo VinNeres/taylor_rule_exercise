@@ -1,79 +1,73 @@
 # Estimação da Função de Reação do Banco Central do Brasil
 
-![R Version](https://img.shields.io/badge/R-4.3.0%2B-blue)
+![R Version](https://img.shields.io/badge/R-4.5.1-blue)
 ![Tidyverse](https://img.shields.io/badge/Tidyverse-2.0.0-brightgreen)
-![Status](https://img.shields.io/badge/Status-Análise%20Exploratória%20Completa-yellow)
+![Status](https://img.shields.io/badge/Status-Análise%20Concluída-darkgreen)
 
 ## 1. Visão Geral
 
-Este repositório contém uma análise econométrica da função de reação da política monetária do Banco Central do Brasil (BCB). O objetivo principal é estimar uma Regra de Taylor estendida para entender como o Comitê de Política Monetária (Copom) ajusta a taxa de juros Selic em resposta a desvios da inflação em relação à meta, flutuações da atividade econômica e desalinhamentos da taxa de câmbio.
+Este repositório contém uma análise econométrica abrangente da função de reação da política monetária do Banco Central do Brasil (BCB). O objetivo é estimar uma Regra de Taylor estendida para compreender como o Comitê de Política Monetária (Copom) ajusta a taxa de juros Selic em resposta aos desvios da inflação, flutuações da atividade econômica e desalinhamentos da taxa de câmbio.
 
-A análise utiliza dados mensais e avança além da estimação tradicional por Mínimos Quadrados Ordinários (OLS), incorporando a **Regressão Quantílica** para investigar possíveis não-linearidades e assimetrias na resposta do BCB em diferentes cenários econômicos.
+A análise utiliza dados mensais e emprega uma abordagem metodológica em três estágios:
+1.  **Mínimos Quadrados Ordinários (OLS):** Como baseline para explorar a estrutura do modelo e testar especificações.
+2.  **Regressão Quantílica:** Para investigar não-linearidades e assimetrias na resposta do BCB em diferentes regimes econômicos.
+3.  **Método Generalizado dos Momentos (GMM):** Para obter estimativas consistentes e robustas, corrigindo o viés de endogeneidade inerente ao modelo.
 
 ## 2. Especificação do Modelo Estrutural
 
-A base da análise é uma Regra de Taylor moderna, inercial (com dinâmica de segunda ordem), e *forward-looking*. A especificação completa investigada é:
+A base da análise é uma Regra de Taylor moderna, inercial (com dinâmica de segunda ordem), e *forward-looking*. A especificação final investigada é:
 
 $$
-i_t = \theta_1 i_{t-1} + \theta_2 i_{t-2} + (1 - \theta_1 - \theta_2) \left [ \overline{rr}_t^{trend} + \pi_t^{meta} + \theta_3 (\pi_{t}^e - \pi_t^{meta}) + \theta_4 h_{t-1} + \theta_5 z_{t-12} \right] + \delta D_t^{covid} + \varepsilon_t^i
+i_t = \theta_1 i_{t-1} + \theta_2 i_{t-2} + (1 - \theta_1 - \theta_2) \left [ \overline{rr}_t^{trend} + \pi_t^{meta} + \theta_3 (\pi_{t}^e - \pi_t^{meta}) + \theta_4 h_{t-1} + \theta_5 z_{t-5} \right] + \varepsilon_t^i
 $$
+*(Nota: Uma dummy para a pandemia foi testada e se mostrou não-significante nos modelos mais completos, sendo omitida da especificação final para parcimônia.)*
 
-Onde as variáveis-chave são:
+As variáveis-chave são:
 -   **$i_t$**: Taxa Selic meta.
 -   **Inércia ($\theta_1, \theta_2$):** Coeficientes que capturam o gradualismo da política monetária.
--   **$\overline{rr}_t^{trend}$**: Taxa de juros real neutra, estimada como a tendência de longo prazo (Filtro HP) da taxa de juros real esperada *ex-ante*.
--   **$\pi_t^{meta}$**: Meta de inflação oficial.
--   **Gap de Inflação ($\pi_{t}^e - \pi_t^{meta}$):** Desvio da expectativa de inflação para 12 meses (Focus) em relação à meta. $\theta_3$ é o coeficiente de resposta.
--   **Hiato do Produto ($h_{t-1}$):** Desvio cíclico do IBC-Br (ex-agro) de sua tendência (Filtro HP), utilizado com um lag para refletir defasagens de informação. $\theta_4$ é o coeficiente de resposta.
--   **Gap do Câmbio ($z_{t-12}$):** Desvio cíclico do log da taxa de câmbio nominal (R$/US$) de sua tendência (Filtro HP), com lag de 12 meses para capturar a reação a desalinhamentos persistentes. $\theta_5$ é o coeficiente de resposta.
--   **$D_t^{covid}$**: Dummy para o período da pandemia (Mar/2020 a Dez/2021) para controlar por este choque estrutural.
+-   **$\overline{rr}_t^{trend}$**: Taxa de juros real neutra, estimada como a tendência (Filtro HP) da taxa de juros real esperada *ex-ante*.
+-   **Gap de Inflação ($\pi_{t}^e - \pi_t^{meta}$):** Desvio da expectativa de inflação para 12 meses (Focus). $\theta_3$ é o coeficiente de resposta.
+-   **Hiato do Produto ($h_{t-1}$):** Desvio cíclico do IBC-Br (ex-agro), com um lag. $\theta_4$ é o coeficiente de resposta.
+-   **Gap do Câmbio ($z_{t-5}$):** Desvio cíclico do log do câmbio nominal (R$/US$), com lag de 5 meses para capturar a reação a desalinhamentos persistentes. $\theta_5$ é o coeficiente de resposta.
 
-## 3. Metodologia e Principais Insights
+## 3. Metodologia e Principais Resultados
 
-O projeto evolui em complexidade, gerando uma narrativa clara sobre o comportamento do BCB.
+### 3.1. Análise Exploratória (OLS e Regressão Quantílica)
 
-### 3.1. Análise Exploratória via OLS
+A análise inicial via OLS demonstrou que a especificação mais completa, incluindo inflação, hiato e câmbio, era estatisticamente superior. A investigação subsequente com **Regressão Quantílica** revelou um dos principais achados do estudo:
 
-Foram estimados três modelos OLS aninhados, adicionando progressivamente o hiato do produto e o gap do câmbio. A especificação mais completa (Modelo 3) provou ser estatisticamente superior, melhorando o ajuste e as propriedades dos resíduos (resolvendo a heterocedasticidade e atenuando a autocorrelação).
+*   **Não-Linearidade e Assimetria:** A função de reação do BCB não é linear. O Banco Central exibe um comportamento de **"ativismo nos extremos"**, reagindo de forma muito mais agressiva à inflação e ao hiato durante grandes choques (quantis 0.25 e 0.75) do que em períodos de normalidade (mediana, quantil 0.50). A resposta a choques inflacionários é particularmente forte, caracterizando uma postura de **"falcão assimétrico"**.
 
-*   **Principal Achado (OLS):** A função de reação média do BCB é robustamente descrita por um **"trilema"**, respondendo de forma significante à inflação, ao hiato e ao câmbio.
-    *   **Resposta à Inflação ($\hat{\theta}_3 \approx 3.6$):** Forte aderência ao Princípio de Taylor.
-    *   **Resposta ao Hiato ($\hat{\theta}_4 \approx 0.8$):** Evidência de um mandato dual.
-    *   **Resposta ao Câmbio ($\hat{\theta}_5 \approx 0.16$):** Relevância de desalinhamentos cambiais persistentes.
+### 3.2. Estimação Robusta (GMM)
 
-### 3.2. Análise de Não-Linearidade via Regressão Quantílica
+Para corrigir o viés de endogeneidade, o modelo completo foi reestimado via GMM, utilizando defasagens das variáveis como instrumentos. Os testes de diagnóstico confirmaram a validade da especificação:
+*   **Teste de Sargan:** p-valor = 0.140 (Não rejeita a validade dos instrumentos).
+*   **Teste de Instrumentos Fracos:** Fortemente rejeitado.
 
-Para investigar se a resposta do BCB é constante em diferentes regimes, foram estimadas regressões quantílicas para os quantis 0.25 (cenários de afrouxamento), 0.50 (cenário mediano) e 0.75 (cenários de aperto).
+Os resultados do GMM fornecem nossas estimativas finais e mais confiáveis para a **regra de política monetária *média***:
 
-*   **Principal Insight (Regressão Quantílica):** A análise revela uma **função de reação fortemente não-linear e assimétrica**, um comportamento de **"ativismo nos extremos"**.
+| Parâmetro Estrutural | Estimativa (GMM) | Interpretação |
+| :--- | :---: | :--- |
+| **Resp. Inflação ($\hat{\theta}_3$)** | **3.24** | Forte aderência ao Princípio de Taylor, garantindo a estabilidade de preços. |
+| **Resp. Hiato ($\hat{\theta}_4$)** | **1.04** | Evidência robusta de um mandato dual, com um peso para a atividade econômica ainda maior que o da regra original de Taylor. |
+| **Resp. Câmbio ($\hat{\theta}_5$)** | **0.17** | Reação significativa a desalinhamentos cambiais, refletindo a importância do câmbio como canal de transmissão em uma economia aberta. |
 
-| Parâmetro | P25 (Afrouxamento/Recessão) | P50 (Mediana/Normalidade) | P75 (Aperto/Choque Inflacionário) |
-| :--- | :---: | :---: | :---: |
-| **Resp. Inflação ($\hat{\theta}_3$)** | 3.81 (Forte) | 2.85 (Moderada) | **6.64 (Extremamente Forte)** |
-| **Resp. Hiato ($\hat{\theta}_4$)** | 0.89 (Forte) | 0.36 (Fraca/Não-Significante) | **1.06 (Muito Forte)** |
-
-Esta tabela demonstra que:
-1.  **Em tempos normais (mediana),** o BCB foca primariamente na inflação de forma moderada, com pouca atenção à atividade econômica.
-2.  **Diante de grandes choques (extremos),** o BCB se torna muito mais intervencionista, reagindo com mais força tanto à inflação quanto ao hiato. A reação a choques inflacionários é particularmente agressiva, evidenciando uma postura de **"falcão assimétrico"** (Asymmetric Hawk).
+O fato de os resultados do GMM serem numericamente próximos aos do OLS (confirmado pelo teste de Wu-Hausman) confere uma camada adicional de robustez aos achados.
 
 ## 4. Estrutura do Código
 
-O script `taylor_rule.R` está organizado da seguinte forma:
-1.  **Coleta de Dados:** Utiliza a API do BCB (`rbcb`) para baixar todas as séries primárias (Selic, expectativas, IBC-Br, câmbio, meta).
-2.  **Construção das Variáveis:** Trata as séries, calcula as variáveis de gap (via Filtro HP) e as defasagens necessárias.
+O script `taylor_rule.R` executa a análise completa:
+1.  **Coleta de Dados:** Utiliza a API do BCB (`rbcb`) para baixar as séries primárias.
+2.  **Construção das Variáveis:** Calcula as variáveis de gap (via Filtro HP), defasagens e a dummy da COVID.
 3.  **Estimação dos Modelos:**
-    *   Implementa as três especificações aninhadas via OLS (`lm()`).
-    *   Realiza diagnósticos completos nos resíduos (testes de Breusch-Pagan, Breusch-Godfrey, Shapiro-Wilk).
-    *   Aplica a correção de erros padrão HAC (Newey-West) para inferência robusta.
+    *   Implementa as especificações aninhadas via OLS (`lm()`).
+    *   Realiza diagnósticos completos nos resíduos (Breusch-Pagan, Breusch-Godfrey).
     *   Implementa os modelos de Regressão Quantílica (`quantreg::rq()`).
-4.  **Cálculo dos Parâmetros Estruturais:** Extrai os coeficientes das regressões e calcula os parâmetros estruturais ($\theta$s) para cada modelo e quantil.
+    *   Implementa os modelos GMM/2SLS (`gmm::gmm()` e `ivreg::ivreg()`) com os respectivos testes de especificação.
+4.  **Cálculo dos Parâmetros Estruturais:** Extrai os coeficientes de cada modelo e calcula os parâmetros de interesse ($\theta$s).
 
-## 5. Próximos Passos
+## 5. Conclusão
 
-A análise exploratória via OLS e Regressão Quantílica forneceu uma base rica e hipóteses bem definidas. Os próximos passos para aprofundar a pesquisa são:
-
--   [ ] **Estimação por Variáveis Instrumentais (2SLS/GMM):** Reestimar o modelo completo (`ols_model3`) utilizando 2SLS (`ivreg()`) e GMM para corrigir o viés de endogeneidade inerente às variáveis de inflação, hiato e câmbio. O principal desafio será a seleção de instrumentos fortes e válidos.
--   [ ] **Análise de Quebra Estrutural:** Testar formalmente a estabilidade dos parâmetros ao longo do tempo (ex: pré e pós-crise de 2015).
--   [ ] **Visualização dos Resultados:** Criar gráficos para comparar os coeficientes entre os quantis e visualizar a aderência dos modelos aos dados.
+A análise econométrica multifacetada revela uma função de reação complexa para o Banco Central do Brasil. Em média, o BCB gerencia um "trilema" entre inflação, atividade e câmbio, com respostas fortes a todos os três. Além disso, a política monetária não é linear, tornando-se significativamente mais ativista em períodos de estresse econômico. Os resultados são robustos a diferentes métodos de estimação e especificações de teste.
 
 ---
