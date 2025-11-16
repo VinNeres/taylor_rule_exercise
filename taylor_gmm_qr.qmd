@@ -1,0 +1,121 @@
+---
+title: "Resultados Preliminares"
+format: html
+---
+
+## 1. Breve Introdução
+
+O objetivo é estimar uma Regra de Taylor estendida para compreender como o Comitê de Política Monetária (Copom) ajusta a taxa de juros Selic em resposta aos desvios da inflação, flutuações da atividade econômica e desalinhamentos da taxa de câmbio.
+
+A análise utiliza dados mensais e emprega uma abordagem metodológica em três estágios:
+
+1.  **Mínimos Quadrados Ordinários (OLS):** Como baseline para explorar a estrutura do modelo e testar especificações.
+
+2.  **Regressão Quantílica:** Para investigar não-linearidades e assimetrias na resposta do BCB em diferentes regimes econômicos.
+
+3.  **Método Generalizado dos Momentos (GMM):** Para obter estimativas consistentes e robustas, corrigindo o viés de endogeneidade inerente ao modelo.
+
+4. **Métodos Generalizados Quantílicos (QGMM):** Estimativas consistentes e robustas para investigar não-linearidades e assimetrias na resposta do BCB em diferentes regimes econômicos , corrigindo o viés de endogeneidade.
+
+    <details>
+
+    O Quantile GMM (QGMM), proposto por Firpo et al. (2022), é um estimador projetado para obter estimativas consistentes de **coeficientes de regressão quantílica** na presença de **regressores endógenos**. Ele unifica o framework do GMM com a condição de momento fundamental da regressão quantílica.
+
+    **A Condição de Momento Quantílica**
+
+    A metodologia se baseia na transformação da definição de um quantil condicional em uma condição de momento. A definição de que o $\tau$-ésimo quantil condicional do erro, $u_\tau = Y - X'\beta_\tau$, satisfaz $P(u_\tau \le 0 | X) = \tau$ é equivalente à seguinte condição de esperança condicional:
+
+    $$
+    E[\tau - I(Y - X'\beta_\tau \le 0) | X] = 0
+    $$
+
+    onde $I(\cdot)$ é a função indicadora. Para tratar a endogeneidade, introduzimos um vetor de instrumentos $Z$ e, pela lei das esperanças iteradas, formulamos a **condição de momento incondicional** que fundamenta o estimador:
+
+    $$
+    E\left[Z \cdot \left(\tau - I(Y - X'\beta_\tau \le 0)\right)\right] = 0
+    $$
+
+    Esta equação estabelece a ortogonalidade entre os instrumentos e o "erro quantílico", $\psi_\tau = \tau - I(u_\tau \le 0)$.
+
+    **A Função Objetivo GMM**
+
+    O estimador QGMM é obtido minimizando uma forma quadrática da contraparte amostral da condição de momento. A contraparte amostral, $g_n(\beta)$, é definida como:
+
+    $$
+    g_n(\beta) = \frac{1}{n} \sum_{i=1}^{n} z_i \left( \tau - I(y_i - x_i'\beta \le 0) \right)
+    $$
+
+    O estimador $\hat{\beta}_{QGMM}$ é então a solução para o seguinte problema de minimização, que constitui a **função objetivo**:
+
+    $$
+    \hat{\beta}_{QGMM} = \arg\min_{\beta} \left[ g_n(\beta)' W g_n(\beta) \right]
+    $$
+
+    onde $W$ é uma matriz de ponderação simétrica e positiva-definida. Para eficiência assintótica, um procedimento GMM de dois passos é utilizado, onde $W$ é o inverso de uma estimativa consistente da matriz de variância-covariância dos momentos. Devido à natureza não-suave da função objetivo, a otimização é tipicamente realizada com algoritmos numéricos livres de derivadas.
+
+    </details>
+
+## 2. Especificação do Modelo Estrutural
+
+A base da análise é uma Regra de Taylor moderna, inercial (com dinâmica de segunda ordem), e *forward-looking*. A especificação final investigada é:
+
+$$
+i_t = \theta_1 i_{t-1} + \theta_2 i_{t-2} + (1 - \theta_1 - \theta_2) \left [ \overline{rr}_t^{trend} + \pi_t^{meta} + \theta_3 (\pi_{t}^e - \pi_t^{meta}) + \theta_4 h_{t-1} + \theta_5 z_{t-5} \right] + \varepsilon_t^i
+$$
+*(Nota: Uma dummy para a pandemia foi testada e se mostrou não-significante nos modelos mais completos, sendo omitida da especificação final para parcimônia.)*
+
+As variáveis-chave são:
+-   **$i_t$**: Taxa Selic meta.
+
+-   **Inércia ($\theta_1, \theta_2$):** Coeficientes que capturam o gradualismo da política monetária.
+
+-   **$\overline{rr}_t^{trend}$**: Taxa de juros real neutra, estimada como a tendência (Filtro HP) da taxa de juros real esperada *ex-ante*.
+
+-   **Gap de Inflação ($\pi_{t}^e - \pi_t^{meta}$):** Desvio da expectativa de inflação para 12 meses (Focus). $\theta_3$ é o coeficiente de resposta.
+
+-   **Hiato do Produto ($h_{t-1}$):** Desvio cíclico do IBC-Br (ex-agro), com um lag. $\theta_4$ é o coeficiente de resposta.
+
+-   **Gap do Câmbio ($z_{t-5}$):** Desvio cíclico do log do câmbio nominal (R$/US$), com lag de 5 meses para capturar a reação a desalinhamentos persistentes. $\theta_5$ é o coeficiente de resposta.
+
+### Equação Efetivamente Estimada
+
+$$
+\begin{align*}
+(i_t - i_t^{LR}) &= \theta_1 (i_{t-1} - i_t^{LR}) + \theta_2 (i_{t-2} - i_t^{LR}) \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_3}_{\gamma_\pi} (\pi_{t}^e - \pi_t^{meta}) \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_4}_{\gamma_y} h_{t-1} \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_5}_{\gamma_z} z_{t-5} + \varepsilon_t^i
+\end{align*}
+$$
+
+## 3. Metodologia e Principais Resultados
+
+### 3.1. Análise Exploratória (OLS e Regressão Quantílica)
+
+A análise inicial via OLS demonstrou que a especificação mais completa, incluindo inflação, hiato e câmbio, era estatisticamente superior. A investigação subsequente com **Regressão Quantílica** revelou um dos principais achados do estudo:
+
+*   **Não-Linearidade e Assimetria:** A função de reação do BCB não é linear. O Banco Central exibe um comportamento de **"ativismo nos extremos"**, reagindo de forma muito mais agressiva à inflação e ao hiato durante grandes choques (quantis 0.25 e 0.75) do que em períodos de normalidade (mediana, quantil 0.50). A resposta a choques inflacionários é particularmente forte, caracterizando uma postura de **"falcão assimétrico"**.
+
+Table: Tabela 1: Parâmetros Estruturais - Efeito Médio (OLS vs. GMM)
+
+|                   |Parametro             | OLS_M1| GMM_M1| OLS_M2| GMM_M2| OLS_M3| GMM_M3|
+|:------------------|:---------------------|------:|------:|------:|------:|------:|------:|
+|inf_gap            |Resp. Inflação (θ3)   |  3.559|  3.447|  3.562|  3.453|  3.402|  3.240|
+|hiato_ex_agro_lag1 |Resp. Hiato (θ4)      |     NA|     NA|  0.561|  0.618|  0.940|  1.041|
+|                   |Resp. Câmbio (θ5)     |     NA|     NA|     NA|     NA|  0.151|  0.165|
+|juros_gap_lag1     |Inércia Total (θ1+θ2) |  0.939|  0.938|  0.945|  0.944|  0.951|  0.953|
+
+
+Table: Tabela 2: Parâmetros Estruturais - Efeito Quantílico (QR vs. QGMM)
+
+|Parametro           |Quantil | QR_M1| QGMM_M1| QR_M2| QGMM_M2| QR_M3| QGMM_M3|
+|:-------------------|:-------|-----:|-------:|-----:|-------:|-----:|-------:|
+|Resp. Inflação (θ3) |P25     | 4.113|   3.756| 3.851|   3.578| 4.905|   4.472|
+|Resp. Inflação (θ3) |P50     | 2.725|   2.725| 3.067|   3.206| 1.494|   2.044|
+|Resp. Inflação (θ3) |P75     | 3.927|   3.723| 4.024|   3.440| 3.903|   4.014|
+|Resp. Hiato (θ4)    |P25     |    NA|      NA| 0.696|   1.175| 2.697|   1.758|
+|Resp. Hiato (θ4)    |P50     |    NA|      NA| 0.416|   0.481| 1.885|   1.047|
+|Resp. Hiato (θ4)    |P75     |    NA|      NA| 0.275|  -0.071| 0.342|   0.349|
+|Resp. Câmbio (θ5)   |P25     |    NA|      NA|    NA|      NA| 0.512|   0.352|
+|Resp. Câmbio (θ5)   |P50     |    NA|      NA|    NA|      NA| 0.333|   0.192|
+|Resp. Câmbio (θ5)   |P75     |    NA|      NA|    NA|      NA| 0.040|   0.044|
