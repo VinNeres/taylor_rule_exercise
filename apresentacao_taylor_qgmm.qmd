@@ -1,0 +1,657 @@
+---
+title: "Estimação da Regra de Taylor para o Brasil"
+subtitle: "Uma Abordagem via Regressão Quantílica e GMM"
+author: "Vinícius Neres da Conceição"
+date: today
+date-format: YYYY
+format:
+  beamer:
+    theme: Berlin
+    colortheme: dolphin
+    slide-level: 2
+    mainfont: "Times New Roman"
+    aspectratio: 169
+    navigation: horizontal
+    section-titles: true
+    toc: false
+    include-in-header: 
+      text: |
+        \usepackage{graphicx}
+        \usepackage{mathptmx}
+        \usepackage{hyperref}
+        \usepackage{caption}
+        \titlegraphic{\includegraphics[width=0.3\paperwidth]{img/logo.png}}
+        \setbeamertemplate{footline}{
+          \leavevmode%
+          \hbox{%
+            \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=1em]{author in head/foot}%
+              \usebeamerfont{author in head/foot}\insertshorttitle
+            \end{beamercolorbox}%
+            \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex,rightskip=1em plus 1fil]{title in head/foot}%
+              \usebeamerfont{title in head/foot}\hfill\insertshortauthor
+            \end{beamercolorbox}}%
+        }
+---
+
+# Introdução
+
+## Contexto e Objetivo
+
+- **Objetivo central**: Estimar uma Regra de Taylor estendida para o Brasil
+  - Compreender como o Copom ajusta a taxa Selic em resposta a:
+    - Desvios da inflação em relação à meta;
+    - Flutuações da atividade econômica (hiato do produto);
+    - Desalinhamentos da taxa de câmbio.
+
+. . .
+
+- **Especificação do modelo**: Baseada no modelo de pequeno porte do BCB
+  - Regra inercial com dinâmica de segunda ordem;
+  - Componente *forward-looking* (expectativas de inflação);
+  - Inclusão do câmbio como variável explicativa adicional.
+
+## Contribuição Metodológica
+
+- **Metodologia "recente"**: Quantile GMM (QGMM) de Firpo et al. (2022)
+  - Permite avaliar a função de reação em **diferentes cenários da distribuição**;
+  - Captura **não-linearidades** e **assimetrias** na condução da política monetária.
+
+. . .
+
+- **Controle de endogeneidade**: 
+  - Problema inerente em regras de Taylor;
+  - Uso de variáveis instrumentais via GMM e QGMM.
+
+. . .
+
+- **Abordagem em quatro estágios**:
+  1. OLS, que é a base exploratória;
+  2. Regressão Quantílica para identificar não-linearidade dos regressores;
+  3. GMM, estimador robusto à endogeneidade com o uso de instrumentos;
+  4. QGMM para estimação robusta em diferentes quantis.
+
+# Revisão de Literatura
+
+## Literatura Relevante
+
+- **Regra de Taylor original** (Taylor, 1993): função de reação simples baseada em inflação e hiato
+
+. . .
+
+- **Extensões para economias emergentes**:
+  - Inclusão da taxa de câmbio (fear of floating);
+  - Componente inercial mais forte (gradualismo);
+  - Assimetrias na resposta a choques (Cukierman & Muscatelli, 2008).
+
+. . .
+
+- **Evidências para o Brasil**:
+  - Literatura robusta sobre função de reação do BCB;
+  - Consenso sobre alta inércia e resposta hawkish à inflação;
+  - Menor consenso sobre papel do câmbio e assimetrias.
+
+. . .
+
+- **Inovação metodológica**: QGMM ainda pouco explorado em política monetária
+
+# Metodologia
+
+## Especificação do Modelo Estrutural
+
+A Regra de Taylor estimada possui a seguinte forma estrutural:
+
+$$
+\begin{aligned}
+i_t = &\theta_1 i_{t-1} + \theta_2 i_{t-2} \\
+&+ (1 - \theta_1 - \theta_2) \left [ \overline{rr}_t^{trend} + \pi_t^{meta} + \theta_3 (\pi_{t}^e - \pi_t^{meta}) + \theta_4 h_{t-1} + \theta_5 z_{t-5} \right] + \varepsilon_t^i
+\end{aligned}
+$$
+
+. . .
+
+**Variáveis-chave**:
+
+- $i_t$: Taxa Selic meta;
+- $\theta_1, \theta_2$: Coeficientes de inércia (gradualismo);
+- $\overline{rr}_t^{trend}$: Taxa real neutra (tendência HP da taxa real ex-ante);
+- $(\pi_{t}^e - \pi_t^{meta})$: Gap de inflação (expectativa Focus - meta);
+- $h_{t-1}$: Hiato do produto (IBC-Br ex-agro, defasado);
+- $z_{t-5}$: Gap do câmbio (desvio cíclico do log R\$/US\$, lag 5 meses).
+
+## Forma Estimável
+
+Reescrevendo em termos de desvios da taxa de longo prazo:
+
+$$
+\begin{aligned}
+(i_t - i_t^{LR}) = &\theta_1 (i_{t-1} - i_t^{LR}) + \theta_2 (i_{t-2} - i_t^{LR}) \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_3}_{\gamma_\pi} (\pi_{t}^e - \pi_t^{meta}) \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_4}_{\gamma_y} h_{t-1} \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_5}_{\gamma_z} z_{t-5} + \varepsilon_t^i
+\end{aligned}
+$$
+
+- Os parâmetros $\gamma_\pi$, $\gamma_y$ e $\gamma_z$ representam as respostas de **curto prazo**;
+- Recuperamos os parâmetros estruturais $\theta_i$ após a estimação.
+
+## Métodos de Estimação
+
+**1. OLS - Ordinary Least Squares**
+
+- Baseline para explorar a estrutura do modelo;
+- Testar diferentes especificações (M1, M2, M3);
+- **Limitação**: viés de endogeneidade.
+
+. . .
+
+**2. Regressão Quantílica - RQ**
+
+- Investigar heterogeneidade na resposta do BCB;
+- Estimar coeficientes nos quantis 0.25, 0.50 e 0.75;
+- **Limitação**: não trata endogeneidade.
+
+. . .
+
+**3. GMM - Generalized Method of Moments**
+
+- Estimação consistente usando variáveis instrumentais;
+- Correção do viés de endogeneidade;
+- Fornece a **resposta média** do BCB.
+
+## QGMM: A Grande Novidade
+
+**Quantile GMM (Firpo et al., 2022)**
+
+- Unifica o framework do GMM com regressão quantílica;
+- Permite estimação **consistente** de coeficientes quantílicos na presença de **endogeneidade**.
+
+. . .
+
+**Condição de momento quantílica**:
+
+$$
+E\left[Z \cdot \left(\tau - \mathbb{I}(Y - X'\beta_\tau \le 0)\right)\right] = 0
+$$
+
+- $Z$: vetor de instrumentos;
+- $\tau$: quantil de interesse (0.25, 0.50, 0.75);
+- $\mathbb{I}(\cdot)$: função indicadora.
+
+## QGMM: A Grande Novidade
+
+**Função objetivo**:
+
+$$
+\hat{\beta}_{QGMM} = \arg\min_{\beta} \left[ g_n(\beta)' W g_n(\beta) \right]
+$$
+
+onde $g_n(\beta) = \frac{1}{n} \sum_{i=1}^{n} z_i \left( \tau - \mathbb{I}(y_i - x_i'\beta \le 0) \right)$
+
+## Interpretação dos Quantis
+
+**Quantil 0.25 (afrouxamento)**:
+
+- Cenários de juros relativamente baixos;
+- Inflação controlada, economia fraca;
+- BCB em modo "dovish"?
+
+. . .
+
+**Quantil 0.50 (mediana)**:
+
+- Cenário "normal" ou típico;
+- Referência para comparação.
+
+. . .
+
+**Quantil 0.75 (aperto)**:
+
+- Cenários de juros elevados;
+- Pressões inflacionárias, economia aquecida;
+- BCB em modo "hawkish"?
+
+# Dados
+
+## Base de Dados
+
+**Período**: Dados mensais de 2004 a 2024.
+
+**Fontes**:
+
+- **BCB**: Selic meta, IBC-Br, taxa de câmbio;
+- **Focus (BCB)**: Expectativas de inflação (12 meses à frente);
+- **CMN**: Meta de inflação.
+
+. . .
+
+**Transformações**:
+
+- Hiato do produto: desvio cíclico do IBC-Br (filtro HP);
+- Gap do câmbio: desvio cíclico do log R\$/US\$ (filtro HP);
+- Taxa real neutra: tendência HP da taxa real ex-ante.
+
+. . .
+
+**Nota sobre dummy pandemia**:
+
+- Testada inicialmente mas **não-significante** nos modelos completos;
+- Omitida da especificação final para parcimônia.
+
+## Visualização das Séries
+
+```{r}
+#| warning: false
+#| message: false
+#| echo: false
+#| fig-height: 4
+#| fig-align: center
+
+library(tidyverse)
+library(ggplot2)
+library(tidyr)
+library(patchwork)
+
+dados_reg_adj <- readxl::read_excel("dados_reg_adj.xlsx")
+
+plot_selic_inf <- dados_reg_adj %>%
+  dplyr::select(date_ref, `Selic Meta` = selic, `Expectativa IPCA (12m)` = ipca_exp_12m, `Meta IPCA` = meta_ipca) %>%
+  pivot_longer(-date_ref, names_to = "Variavel", values_to = "Valor") %>%
+  ggplot(aes(x = as.Date(paste0(date_ref, "-01")), y = Valor, color = Variavel, linetype = Variavel)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c("Selic Meta" = "black", "Expectativa IPCA (12m)" = "firebrick", "Meta IPCA" = "steelblue")) +
+  scale_linetype_manual(values = c("Selic Meta" = "solid", "Expectativa IPCA (12m)" = "dashed", "Meta IPCA" = "dotted")) +
+  labs(title = "Política Monetária e Inflação", x = "Ano", y = "Taxa (%)", color = "", linetype = "") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "top",
+        text = element_text(family = "Times"))
+  
+final_plot1 <- plot_selic_inf +
+  plot_annotation(
+    caption = 'Fonte: BCB. Elaboração própria.'
+  )
+
+print(final_plot1)
+```
+
+## Visualização das Séries
+
+```{r}
+#| warning: false
+#| message: false
+#| echo: false
+#| fig-height: 4
+#| fig-align: center
+
+library(tidyverse)
+library(ggplot2)
+library(tidyr)
+library(patchwork)
+
+dados_reg_adj <- readxl::read_excel("dados_reg_adj.xlsx")
+
+plot_hiato <- ggplot(dados_reg_adj, aes(x = as.Date(paste0(date_ref, "-01")))) +
+  geom_line(aes(y = hiato_ex_agro, color = "Hiato do Produto"), linewidth = 1) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "black") +
+  scale_color_manual(values = c("Hiato do Produto" = "forestgreen")) +
+  labs(title = "Hiato do Produto (IBC-Br ex-agro)", x = "Ano", y = "Desvio % da Tendência", color = "") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none",
+        text = element_text(family = "Times"))
+  
+final_plot2 <- plot_hiato +
+  plot_annotation(
+    caption = 'Fonte: BCB. Elaboração própria.'
+  )
+
+print(final_plot2)
+```
+
+## Visualização das Séries
+
+```{r}
+#| warning: false
+#| message: false
+#| echo: false
+#| fig-height: 4
+#| fig-align: center
+
+library(tidyverse)
+library(ggplot2)
+library(tidyr)
+library(patchwork)
+
+dados_reg_adj <- readxl::read_excel("dados_reg_adj.xlsx")
+
+plot_cambio <- dados_reg_adj %>%
+  mutate(usdbrl_trend_exp = exp(usdbrl_trend)) %>% # Converte a tendência de log para nível
+  dplyr::select(date_ref, `Câmbio (R$/US$)` = usdbrl, `Tendência (Filtro HP)` = usdbrl_trend_exp) %>%
+  pivot_longer(-date_ref, names_to = "Variavel", values_to = "Valor") %>%
+  ggplot(aes(x = as.Date(paste0(date_ref, "-01")), y = Valor, color = Variavel)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c("Câmbio (R$/US$)" = "darkorchid", "Tendência (Filtro HP)" = "orange")) +
+  labs(title = "Taxa de Câmbio e sua Tendência de Longo Prazo", x = "Ano", y = "R$ / US$", color = "") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "top",
+        text = element_text(family = "Times"))
+  
+final_plot3 <- plot_cambio +
+  plot_annotation(
+    caption = 'Fonte: BCB. Elaboração própria.'
+  )
+
+print(final_plot3)
+```
+
+## Estacionariedade das Séries
+
+| Variável            | Estatística | VC (5%) | Conclusão         |
+|---------------------|-------------|---------|-------------------|
+| Juros (Selic)       | -2.737      | -2.89   | Rejeita H0 *      |
+| Log Atividade       | -1.383      | -2.89   | Não Rejeita H0    |
+| Log Câmbio          | -1.573      | -2.89   | Não Rejeita H0    |
+| Gap de Inflação     | -2.058      | -1.94   | Rejeita H0 **     |
+| Hiato do Produto    | -4.279      | -1.94   | Rejeita H0 ***    |
+| Gap do Câmbio       | -3.757      | -1.94   | Rejeita H0 ***    |
+
+**Teste**: Elliott-Rothenberg-Stock (ERS-DF-GLS). H0: série possui raiz unitária.
+
+- Variáveis em **gap/desvio cíclico** são estacionárias;
+- Log da atividade e câmbio não-estacionários (esperado).
+
+## Quebra Estrutural
+
+```{r}
+#| warning: false
+#| message: false
+#| echo: false
+#| fig-height: 4
+#| fig-align: center
+
+library(tidyverse)
+library(ggplot2)
+library(tidyr)
+library(patchwork)
+library(strucchange)
+
+dados_reg_adj <- readxl::read_excel("dados_reg_adj.xlsx")
+
+fs <- Fstats(selic ~ 1, data = dados_reg_adj)
+
+breakpoint_date <- dados_reg_adj$date_ref[breakpoints(fs)$breakpoints]
+
+plot_quebra_selic <- ggplot(dados_reg_adj, aes(x = as.Date(paste0(date_ref, "-01")), y = selic)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_vline(xintercept = as.Date(paste0(breakpoint_date, "-01")), 
+             linetype = "dashed", color = "red", linewidth = 1.2) +
+  geom_text(aes(x = as.Date(paste0(breakpoint_date, "-01")), y = max(selic) * 0.9, 
+                label = paste("Quebra Estrutural\n", breakpoint_date)), 
+            hjust = -0.1, color = "red", size = 4) +
+  labs(
+    subtitle = "Data da quebra mais provável detectada pelo teste de Chow",
+    x = "Ano",
+    y = "Taxa Selic (%)"
+  ) +
+  theme_minimal(base_size = 14) + 
+  theme(text = element_text(family = "Times"))
+
+print(plot_quebra_selic)
+```
+
+**Data detectada**: Junho de 2017
+
+## Quebra Estrutural
+
+**Interpretação**: 
+
+- Ciclo agressivo de cortes da Selic (chegou a 7% em dez/2017, mínimo histórico);
+- Transição para um novo "regime de juros baixos";
+- Mudança nas expectativas de equilíbrio (juro neutro);
+- Inflação controlada + recuperação gradual da atividade.
+
+. . .
+
+Não há um "evento único", mas sim, provavelmente, uma mudança de regime:
+
+- Parametros dinâmicos da Selic alteraram (persistência, média);
+- Reflete redefinição do juro neutro pelo BCB;
+- Teste de Chow captura essa transição estrutural.
+
+# Resultados
+
+## Validade dos Instrumentos
+
+| Modelo           | J-Statistic | DF  | P-Value |
+|------------------|-------------|-----|---------|
+| GMM M1           | 1.301       | 1   | 0.254   |
+| GMM M2           | 1.708       | 2   | 0.426   |
+| GMM M3           | 5.380       | 3   | 0.146   |
+| QGMM M1 (P25)    | 0.099       | 1   | 0.754   |
+| QGMM M1 (P50)    | 0.019       | 1   | 0.890   |
+| QGMM M1 (P75)    | 0.163       | 1   | 0.687   |
+| QGMM M2 (P25)    | 0.432       | 2   | 0.806   |
+| QGMM M2 (P50)    | 0.353       | 2   | 0.838   |
+| QGMM M2 (P75)    | 0.632       | 2   | 0.729   |
+| QGMM M3 (P25)    | 1.857       | 3   | 0.603   |
+| QGMM M3 (P50)    | 6.504       | 3   | 0.090   |
+| QGMM M3 (P75)    | 0.793       | 3   | 0.851   |
+
+**Teste J de Hansen**: H0 = todos os instrumentos são exógenos.
+
+- **Não rejeitamos H0** em todos os modelos (p-value > 0.05);
+- Instrumentos são **válidos** → estimativas GMM/QGMM são consistentes.
+
+## Resultados OLS vs. GMM
+
+| Parâmetro                         | OLS M1   | GMM M1   | OLS M2   | GMM M2   | OLS M3   | GMM M3   |
+| :-------------------------------- | :------- | :------- | :------- | :------- | :------- | :------- |
+| Inflação ($\theta_{3}$)           | 3.559*** | 3.447*** | 3.562*** | 3.453*** | 3.402*** | 3.240*** |
+|                                   | (0.563)  | (0.400)  | (0.608)  | (0.432)  | (0.621)  | (0.509)  |
+| Hiato ($\theta_{4}$)              | —        | —        | 0.561**  | 0.618*** | 0.940**  | 1.041*** |
+|                                   |          |          | (0.253)  | (0.227)  | (0.372)  | (0.351)  |
+| Câmbio ($\theta_{5}$)             | —        | —        | —        | —        | 0.151*   | 0.165**  |
+|                                   |          |          |          |          | (0.084)  | (0.068)  |
+| Inércia ($\theta_{1}+\theta_{2}$) | 0.939*** | 0.938*** | 0.945*** | 0.944*** | 0.951*** | 0.953*** |
+|                                   | (0.016)  | (0.011)  | (0.017)  | (0.012)  | (0.016)  | (0.011)  |
+
+## Resultados OLS vs. GMM
+
+**Principais achados**:
+
+- **Alta inércia** (~0.94-0.95): BCB ajusta juros gradualmente;
+- **Resposta à inflação** muito forte ($\theta_{3}$ > 3): BCB é hawkish;
+- **Resposta ao hiato** significativa e positiva (M2 e M3);
+- **Resposta ao câmbio** significativa mas moderada (M3);
+- GMM reduz ligeiramente os coeficientes vs. OLS (correção de viés).
+
+## Regressão Quantílica - Modelo 1
+
+| Parâmetro               | RQ (P50) | QGMM (P50) | RQ [P25, P75] | QGMM [P25, P75] |
+| :---------------------- | :------- | :--------- | :------------ | :-------------- |
+| Inflação ($\theta_{3}$) | 2.725**  | 2.725**    | [4.11, 3.93]  | [3.94, 3.49]    |
+| Inércia                 | 0.965*** | 0.965***   | [0.95, 0.95]  | [0.95, 0.94]    |
+
+**Significância por quantil** (QGMM):
+
+- P25 (afrouxamento):$\theta_{3}$ = 3.94***;
+- P50 (mediana): $\theta_{3}$ = 2.72**;
+- P75 (aperto): $\theta_{3}$ = 3.49***.
+
+## Regressão Quantílica - Modelo 1
+
+**Interpretação**:
+
+- Resposta à inflação é **mais forte nos extremos** (P25 e P75);
+- BCB reage mais agressivamente em cenários de estresse;
+- Na mediana, resposta é menor (normalidade).
+
+## Regressão Quantílica - Modelo 2
+
+| Parâmetro               | RQ (P50) | QGMM (P50) | RQ [P25, P75] | QGMM [P25, P75] |
+| :---------------------- | :------- | :--------- | :------------ | :-------------- |
+| Inflação ($\theta_{3}$) | 3.067**  | 3.033**    | [3.85, 4.02]  | [3.47, 3.78]    |
+| Hiato ($\theta_{4}$)    | 0.416    | 0.428      | [0.70, 0.28]  | [0.79, 0.19]    |
+| Inércia                 | 0.967*** | 0.959***   | [0.96, 0.95]  | [0.96, 0.95]    |
+
+**Significância por quantil** (QGMM):
+
+- **Inflação**: significante em todos os quantis ($**$, $**$, $***$);
+- **Hiato**: não-significante em P50 e P75, mas relevante em P25.
+
+## Regressão Quantílica - Modelo 2
+
+**Interpretação**:
+
+- Adição do hiato não altera substancialmente resposta à inflação;
+- Resposta ao hiato é **heterogênea**: mais forte em cenários de afrouxamento (P25).
+
+## Regressão Quantílica - Modelo 3
+
+| Parâmetro               | RQ (P50) | QGMM (P50) | RQ [P25, P75] | QGMM [P25, P75] |
+| :---------------------- | :------- | :--------- | :------------ | :-------------- |
+| Inflação ($\theta_{3}$) | 2.725**  | 2.725**    | [4.11, 3.93]  | [3.94, 3.49]    |
+| Hiato ($\theta_{4}$)    | 0.416    | 0.428      | [0.70, 0.28]  | [0.79, 0.19]    |
+| Câmbio ($\theta_{5}$)   | 0.333*   | 0.175*     | [0.51, 0.04]  | [0.42, 0.05]    |
+| Inércia                 | 0.965*** | 0.965***   | [0.95, 0.95]  | [0.95, 0.94]    |
+
+**Significância por quantil** (QGMM):
+
+- **Inflação**: $***$, $**$, $***$ (forte em todos);
+- **Hiato**: não-significante na mediana e P75;
+- **Câmbio**: $*$, $*$, não-significante (relevante em P25 e P50).
+
+## Regressão Quantílica - Modelo 2
+
+**Padrão identificado**:
+
+- BCB responde ao câmbio principalmente em cenários **não-extremos**;
+- Em aperto forte (P75), câmbio perde relevância.
+
+## Comparativo Final - Modelo 3
+
+| Parâmetro                         | GMM (Média) | QGMM (P25) | QGMM (P50) | QGMM (P75) |
+| :-------------------------------- | :---------- | :--------- | :--------- | :--------- |
+| Inflação ($\theta_{3}$)           | 3.844***    | 4.546*     | 2.214*     | 3.844***   |
+|                                   | (7.664)     | (12.948)   | (37.950)   | (7.664)    |
+| Hiato ($\theta_{4}$)              | 0.431       | 2.019*     | 0.891*     | 0.431      |
+|                                   | (3.001)     | (84.510)   | (65.734)   | (3.001)    |
+| Câmbio ($\theta_{5}$)             | 0.046       | 0.420*     | 0.175*     | 0.046      |
+|                                   | (0.445)     | (13.244)   | (10.736)   | (0.445)    |
+| Inércia ($\theta_{1}+\theta_{2}$) | 0.952***    | 0.972***   | 0.942***   | 0.952***   |
+|                                   | (0.021)     | (0.017)    | (0.020)    | (0.021)    |
+
+**Estatísticas t entre parênteses.**
+
+## Comparativo Final - Modelo 3
+
+- **P25**: Respostas muito fortes a todos os fatores (economia fraca → reação agressiva);
+- **P50**: Respostas moderadas (normalidade);
+- **P75**: Resposta forte à inflação, menor ao hiato e câmbio (foco no controle inflacionário).
+
+## Achado Principal: Ativismo nos Extremos
+
+**Comportamento não-linear identificado**:
+
+1. **Quantil 0.25 (afrouxamento)**:
+   - $\theta_{3}$ = 4.55* (inflação);
+   - $\theta_{4}$ = 2.02* (hiato);
+   - $\theta_{5}$ = 0.42* (câmbio);
+   - BCB é **extremamente reativo** quando economia está fraca.
+
+. . .
+
+2. **Quantil 0.50 (mediana)**:
+   - $\theta_{3}$ = 2.21* (inflação);
+   - Respostas moderadas;
+   - "Modo piloto automático".
+
+. . .
+
+3. **Quantil 0.75 (aperto)**:
+   - $\theta_{3}$ = 3.84*** (inflação) - **resposta mais precisa**;
+   - BCB foca fortemente no controle inflacionário;
+   - **"Falcão assimétrico"**: reage mais à inflação do que à atividade em momentos de aperto.
+
+# Conclusões
+
+## Principais Conclusões
+
+**1. Função de reação do BCB é não-linear e assimétrica**
+
+- BCB **não reage uniformemente** em diferentes estados da economia;
+- Comportamento de **"ativismo nos extremos"**;
+- Resposta muito mais agressiva durante grandes choques (P25 e P75).
+
+. . .
+
+**2. Caracterização como "falcão assimétrico"**
+
+- Em cenários de **aperto** (P75): foco extremo no controle inflacionário;
+- Resposta à inflação é particularmente forte (θ₃ = 3.84***);
+- Hiato e câmbio têm papel secundário nesses momentos.
+
+. . .
+
+**3. Alta inércia em todos os cenários**
+
+- Inércia total próxima a 0.95 em todos os quantis;
+- BCB ajusta juros de forma **muito gradual**;
+- Consistente com literatura sobre gradualismo em política monetária.
+
+## Robustez das Estimações
+
+**Validade dos instrumentos confirmada**:
+
+- Teste J de Hansen não rejeita exogeneidade em nenhum modelo;
+- Estimativas GMM e QGMM são **consistentes**.
+
+. . .
+
+**Estacionariedade das séries**:
+
+- Variáveis em gap/desvio cíclico são estacionárias (ERS-DF-GLS);
+- Especificação econométrica é apropriada.
+
+. . .
+
+**Consistência entre métodos**:
+
+- OLS, GMM, RQ e QGMM convergem em resultados qualitativos;
+- QGMM adiciona camada importante: **heterogeneidade da resposta**.
+
+## Implicações para Política Monetária
+
+**Para o BCB**:
+
+- Evidência de que função de reação varia com o estado da economia;
+- Justifica uso de modelos não-lineares na análise de política monetária;
+- Gradualismo permanece como característica dominante.
+
+. . .
+
+**Para os mercados**:
+
+- BCB reage de forma **previsível mas assimétrica**;
+- Em momentos de aperto, foco é quase exclusivamente inflacionário;
+- Expectativas devem incorporar regime econômico vigente.
+
+## Limitações e Extensões
+
+**Limitações**:
+
+- Amostra relativamente curta (2004-2024);
+- Quebra estrutural pode afetar estabilidade dos parâmetros;
+- Escolha de instrumentos é sempre discutível.
+
+. . .
+
+**Possíveis extensões**:
+
+- Incluir variáveis financeiras (crédito, volatilidade);
+- Testar assimetrias inflação acima/abaixo da meta;
+- Análise por mandato de diferentes presidentes do BCB;
+- Modelagem com mudança de regime (Markov-Switching);
+- Explorar outras fontes de não-linearidade (limites de confiança, mudança de diretoria);
+- Testar quebras estruturais múltiplas (Bai-Perron);
+- Comparar com outros BCs emergentes.
+
+---

@@ -96,26 +96,123 @@ A análise inicial via OLS demonstrou que a especificação mais completa, inclu
 
 *   **Não-Linearidade e Assimetria:** A função de reação do BCB não é linear. O Banco Central exibe um comportamento de **"ativismo nos extremos"**, reagindo de forma muito mais agressiva à inflação e ao hiato durante grandes choques (quantis 0.25 e 0.75) do que em períodos de normalidade (mediana, quantil 0.50). A resposta a choques inflacionários é particularmente forte, caracterizando uma postura de **"falcão assimétrico"**.
 
-Table: Tabela 1: Parâmetros Estruturais - Efeito Médio (OLS vs. GMM)
 
-|                   |Parametro             | OLS_M1| GMM_M1| OLS_M2| GMM_M2| OLS_M3| GMM_M3|
-|:------------------|:---------------------|------:|------:|------:|------:|------:|------:|
-|inf_gap            |Resp. Inflação (θ3)   |  3.559|  3.447|  3.562|  3.453|  3.402|  3.240|
-|hiato_ex_agro_lag1 |Resp. Hiato (θ4)      |     NA|     NA|  0.561|  0.618|  0.940|  1.041|
-|                   |Resp. Câmbio (θ5)     |     NA|     NA|     NA|     NA|  0.151|  0.165|
-|juros_gap_lag1     |Inércia Total (θ1+θ2) |  0.939|  0.938|  0.945|  0.944|  0.951|  0.953|
+Table: Testes de Estacionariedade (ERS - DF-GLS). H0: A série possui raiz unitária.
+
+|Variável         | Estatística| VC (1%)| VC (5%)|Conclusão      |
+|:----------------|-----------:|-------:|-------:|:--------------|
+|Juros (Selic)    |      -2.737|   -3.48|   -2.89|Rejeita H0 *   |
+|Log Atividade    |      -1.383|   -3.48|   -2.89|Não Rejeita H0 |
+|Log Câmbio       |      -1.573|   -3.48|   -2.89|Não Rejeita H0 |
+|Gap de Inflação  |      -2.058|   -2.57|   -1.94|Rejeita H0 **  |
+|Hiato do Produto |      -4.279|   -2.57|   -1.94|Rejeita H0 *** |
+|Gap do Câmbio    |      -3.757|   -2.57|   -1.94|Rejeita H0 *** |
+
+*Notas: Significância: `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Teste de Validade dos Instrumentos. H0: Todos os instrumentos são exógenos.
+
+|Modelo        | J.Statistic| DF|P.Value |
+|:-------------|-----------:|--:|:-------|
+|GMM M1        |  1.30092705|  1|0.2540  |
+|GMM M2        |  1.70777046|  2|0.4258  |
+|GMM M3        |  5.38021623|  3|0.1460  |
+|QGMM M1 (P25) |  0.09861949|  1|0.7535  |
+|QGMM M1 (P50) |  0.01904367|  1|0.8902  |
+|QGMM M1 (P75) |  0.16254201|  1|0.6868  |
+|QGMM M2 (P25) |  0.43226105|  2|0.8056  |
+|QGMM M2 (P50) |  0.35260908|  2|0.8384  |
+|QGMM M2 (P75) |  0.63174383|  2|0.7292  |
+|QGMM M3 (P25) |  1.85716067|  3|0.6026  |
+|QGMM M3 (P50) |  6.50375997|  3|0.0895  |
+|QGMM M3 (P75) |  0.79305544|  3|0.8511  |
+
+Table: Parâmetros Estruturais (OLS vs. GMM)
+
+|Parâmetro             |OLS M1   |GMM M1   |OLS M2   |GMM M2   |OLS M3   |GMM M3   |
+|:---------------------|:--------|:--------|:--------|:--------|:--------|:--------|
+|Resp. Inflação (θ₃)   |3.559*** |3.447*** |3.562*** |3.453*** |3.402*** |3.240*** |
+|                      |(0.563)  |(0.400)  |(0.608)  |(0.432)  |(0.621)  |(0.509)  |
+|Resp. Hiato (θ₄)      |—        |—        |0.561**  |0.618*** |0.940**  |1.041*** |
+|                      |         |         |(0.253)  |(0.227)  |(0.372)  |(0.351)  |
+|Resp. Câmbio (θ₅)     |—        |—        |—        |—        |0.151*   |0.165**  |
+|                      |         |         |         |         |(0.084)  |(0.068)  |
+|Inércia Total (θ₁+θ₂) |0.939*** |0.938*** |0.945*** |0.944*** |0.951*** |0.953*** |
+|                      |(0.016)  |(0.011)  |(0.017)  |(0.012)  |(0.016)  |(0.011)  |
+
+*Notas: Erros-padrão entre parênteses. Significância: `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Parâmetros Estruturais - Modelo 1 (QR vs. QGMM)
+
+| Parâmetro                 | RQ (Mediana) | QGMM (Mediana) | RQ [Q25, Q75] | QGMM [Q25, Q75] |
+| :------------------------ | :----------: | :------------: | :-----------: | :-------------: |
+| **Inflação ($\theta_3$)** |   2.725**    |    2.725**     | [4.11, 3.93]  |  [3.94, 3.49]   |
+| **Inércia Total**         |   0.965***   |    0.965***    | [0.95, 0.95]  |  [0.95, 0.94]   |
+
+Table: Significância Estatística Quantílica do Modelo 1
+
+| Parâmetro                 | Método | Q25 | Q50 | Q75 |
+| :------------------------ | :----- | :-: | :-: | :-: |
+| **Inflação ($\theta_3$)** | RQ     | **  | **  | *** |
+|                           | QGMM   | *** | **  | *** |
 
 
-Table: Tabela 2: Parâmetros Estruturais - Efeito Quantílico (QR vs. QGMM)
+*Notas: Significância estatística baseada em erros-padrão Bootstrap. `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
 
-|Parametro           |Quantil | QR_M1| QGMM_M1| QR_M2| QGMM_M2| QR_M3| QGMM_M3|
-|:-------------------|:-------|-----:|-------:|-----:|-------:|-----:|-------:|
-|Resp. Inflação (θ3) |P25     | 4.113|   3.756| 3.851|   3.578| 4.905|   4.472|
-|Resp. Inflação (θ3) |P50     | 2.725|   2.725| 3.067|   3.206| 1.494|   2.044|
-|Resp. Inflação (θ3) |P75     | 3.927|   3.723| 4.024|   3.440| 3.903|   4.014|
-|Resp. Hiato (θ4)    |P25     |    NA|      NA| 0.696|   1.175| 2.697|   1.758|
-|Resp. Hiato (θ4)    |P50     |    NA|      NA| 0.416|   0.481| 1.885|   1.047|
-|Resp. Hiato (θ4)    |P75     |    NA|      NA| 0.275|  -0.071| 0.342|   0.349|
-|Resp. Câmbio (θ5)   |P25     |    NA|      NA|    NA|      NA| 0.512|   0.352|
-|Resp. Câmbio (θ5)   |P50     |    NA|      NA|    NA|      NA| 0.333|   0.192|
-|Resp. Câmbio (θ5)   |P75     |    NA|      NA|    NA|      NA| 0.040|   0.044|
+Table: Parâmetros Estruturais - Modelo 2 (QR vs. QGMM)
+
+| Parâmetro                 | RQ (Mediana) | QGMM (Mediana) | RQ [Q25, Q75] | QGMM [Q25, Q75] |
+| :------------------------ | :----------: | :------------: | :-----------: | :-------------: |
+| **Inflação ($\theta_3$)** |   3.067**    |    3.033**     | [3.85, 4.02]  |  [3.47, 3.78]   |
+| **Hiato ($\theta_4$)**    |    0.416     |     0.428      | [0.70, 0.28]  |  [0.79, 0.19]   |
+| **Inércia Total**         |   0.967***   |    0.959***    | [0.96, 0.95]  |  [0.96, 0.95]   |
+
+Table: Significância Estatística Quantílica do Modelo 2
+
+| Parâmetro                 | Método | Q25 | Q50 | Q75 |
+| :------------------------ | :----: | :-: | :-: | :-: |
+| **Inflação ($\theta_3$)** |   RQ   | **  | **  | *** |
+|                           |  QGMM  | **  | **  | *** |
+| **Hiato ($\theta_4$)**    |   RQ   |  *  |     |     |
+|                           |  QGMM  |     |     |     |
+
+*Notas: Significância estatística baseada em erros-padrão Bootstrap. `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Parâmetros Estruturais - Modelo 3 (QR vs. QRGMM)
+
+| Parâmetro        | RQ (Mediana) | QGMM (Mediana) | RQ [Q25,Q75] | QGMM [Q25,Q75] |
+|------------------|--------------|----------------|--------------|----------------|
+| Inflação (θ₃)    | 2.725**      | 2.725**        | [4.11, 3.93] | [3.94, 3.49]   |
+| Hiato (θ₄)       | 0.416        | 0.428          | [0.70, 0.28] | [0.79, 0.19]   |
+| Câmbio (θ₅)      | 0.333*       | 0.175*         | [0.51, 0.04] | [0.42, 0.05]   |
+| Inércia          | 0.965***     | 0.965***       | [0.95, 0.95] | [0.95, 0.94]   |
+
+*Notas: Significância estatística baseada em erros-padrão Bootstrap. `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Significância Estatística Quantílica do Modelo 3
+
+| Parâmetro    | Método | Q25 | Q50 | Q75 |
+|--------------|--------|-----|-----|-----|
+| Inflação θ₃  | RQ     | **  | **  | *** |
+|              | QGMM   | *** | **  | *** |
+| Hiato θ₄     | RQ     | *   |     |     |
+|              | QGMM   |     |     |     |
+| Câmbio θ₅    | RQ     |     | *   |     |
+|              | QGMM   | *   | *   |     |
+
+*Notas: Significância estatística baseada em erros-padrão Bootstrap. `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Comparativo Final do Modelo 3
+
+| Parâmetro Estrutural                    | Resposta Média (GMM) | QGMM (P25 - Afrouxamento) | QGMM (P50 - Mediana) | QGMM (P75 - Aperto) |
+| :-------------------------------------- | :------------------: | :-----------------------: | :------------------: | :-----------------: |
+| **Resp. Inflação ($\theta_3$)**         |       3.844***       |          4.546*           |        2.214*        |      3.844***       |
+|                                         |       (7.664)        |         (12.948)          |       (37.950)       |       (7.664)       |
+| **Resp. Hiato ($\theta_4$)**            |        0.431         |          2.019*           |        0.891*        |        0.431        |
+|                                         |       (3.001)        |         (84.510)          |       (65.734)       |       (3.001)       |
+| **Resp. Câmbio ($\theta_5$)**           |        0.046         |          0.420*           |        0.175*        |        0.046        |
+|                                         |       (0.445)        |         (13.244)          |       (10.736)       |       (0.445)       |
+| **Inércia Total ($\theta_1+\theta_2$)** |       0.952***       |         0.972***          |       0.942***       |      0.952***       |
+|                                         |       (0.021)        |          (0.017)          |       (0.020)        |       (0.021)       |
+
+*Notas: Estimativas para o Modelo 3 (especificação completa). Erros-padrão Bootstrap entre parênteses. Significância: `*** p<0.01`, `** p<0.05`, `* p<0.1`.*

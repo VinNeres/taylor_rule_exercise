@@ -1,0 +1,303 @@
+---
+title: "Promt"
+format: html
+---
+
+Certo, acho que agora chegamos no ponto final. Vamos montar a apresentação usando o quarto document. Acredito que a melhor forma é o beamer para termos o .pdf. Será necessário consolidar algumas coisas, para que fique mais enxuto e mais apresentável. Acho que podemos partir do que já temos nesse código e ir elaborando às demais transparências. Tenho a preferência por slides mais objetivos, quase como bullets, mas com alguma explicação a mais.
+
+É preciso que comecemos com uma breve contextualização do trabalho e o seu objetivo, de estimar a Regra de Taylor para o Brasil, utilizando a especificação do modelo de pequeno porte do banco central, usando uma metodologia "recente". Esse método nos permitirá avaliar a RT nos diferentes cenários da distribuição dos dados, enquanto controlamos os problemas de endogeneidade existentes nesse caso.
+
+Depois já podemos passar rapidamente por alguma revisão de literatura e enfim já entrar no método. Falamos brevemente dos métodos de estimação, assim como no código, o que tomará um pouco mais de atenção é o QGMM (é a grande novidade!). E depois já falaremos dos dados utilizados. Falando dos dados, virá um slide com o plot de todas as variáveis (DEIXE SOMENTE A SINALIZAÇÃO NO CÓDIGO QMD, QUE EU MESMO FAÇO A INSERÇÃO DO GRÁFICO), a tabela do teste de raiz unitária e o gráfico de quebra estrutural (DEIXE SOMENTE A SINALIZAÇÃO NO CÓDIGO QMD, QUE EU MESMO FAÇO A INSERÇÃO DO GRÁFICO).
+
+Esse gráfico de quebra estrutural não nos diz muita coisa. Pois a data em que ele mede a quebra na Selic (2017-06) não possui nenhum evento especial que a justifique, talvez devemos pegar um condensado enxuto desses argumentos para dizer o porquê da sinalização de quebra:
+
+```{txt}
+Possíveis razões para a quebra estrutural detectada em junho/2017
+
+Ciclo de cortes acelerados até o mínimo histórico
+
+Em 2017, o BC (Copom) estava no meio de um forte ciclo de queda da Selic. Em fevereiro daquele ano, a taxa foi cortada para 12,25%. 
+Trading Economics
+
+Em abril, cortaram 1 ponto percentual para 11,25%. 
+UOL Economia
+
+Posteriormente, em dezembro, a Selic foi reduzida para 7%, o menor patamar da história. 
+TNH1
++2
+UOL Economia
++2
+
+Esse movimento forte de flexibilização pode marcar uma mudança de regime de juros: quando os cortes “aterrissam” em patamar baixo e o BC muda comportamento ou expectativas, os parâmetros dinâmicos da série (persistência, média) podem efetivamente mudar.
+
+Mudança nas expectativas de equilíbrio (juro neutro) e inflação
+
+No Relatório de Inflação de junho de 2017, o BC menciona (no seu modelo) uma “regra de Taylor” estimada, que relaciona Selic a desvios da inflação esperada, hiato do produto e termos autorregressivos da Selic. 
+Banco Central
+
+Isso sugere que, por volta de meados de 2017, o modelo do BC (e, provavelmente, suas expectativas internas) “anotava” um equilíbrio mais baixo para a Selic, dado o cenário de inflação mais controlada e recuperação gradual da economia — algo que poderia redefinir o “ponto médio” ao redor do qual a Selic reverte.
+
+Estabilidade macroeconômica maior + recuperação lenta da atividade
+
+O comunicado do Copom quando cortou para 7% afirmou que “o conjunto de indicadores … mostra sinais compatíveis com a recuperação gradual da economia”. 
+Biblioteca Jurídica
+
+Ou seja, o BC estava confortável com inflação “baixa e favorável” e usava os cortes para estimular a economia, mas de forma gradual, sem querer provocar pressões inflacionárias.
+
+Riscos financeiros e flexibilização lenta
+
+Quando chega a patamares muito baixos, a Selic não pode (ou não costuma) continuar caindo sem riscos: o BC poderia temer efeitos colaterais (bolhas, risco de crédito, câmbio, etc.). Logo, pode haver uma “zona de estabilidade” diferente, com menor volatilidade ou menor sensibilidade a choques, o que muda a dinâmica da taxa.
+
+Uso de modelos de estresse e “quebras” no cenário do BC
+
+No Relatório de Estabilidade Financeira de outubro de 2017, o BC já tinha cenários estressados que usavam uma “quebra estrutural” para juros (“Quebra estrutural”) em seus modelos de estresse. 
+Banco Central
+
+Isso pode refletir justamente que, na época, o BC se preparava para ter patamares de juro mais baixos como “novo normal”, e já incorporava esse regime alternativo em sua modelagem interna.
+
+Por que o teste de Chow “vê” isso como uma quebra
+
+O teste de Chow é sensível a mudanças nos coeficientes de regressão (por exemplo, na persistência, na média, na variância) antes e depois de um ponto. Se a Selic tiver mudado estruturalmente seu “comportamento” (persistência + média) por volta de meados de 2017, o teste vai detectar isso como uma quebra.
+
+Mesmo que essa mudança não tenha sido “explosiva” (como uma crise ou desvalorização cambial), um ciclo de cortes fortes e sustentados + transição para um regime de juros mais baixo pode alterar significativamente os parâmetros dinâmicos (autocorrelação, volatilidade residual, tendência) de modo que seja estatisticamente significativo.
+
+Limitações / cautelas
+
+Não há necessariamente um “evento único” (como um choque externo grande) em junho de 2017 que justifique linearmente uma quebra: é mais provável que seja uma mudança gradual ("regime shift") traduzida em um ponto médio para modelagem estatística.
+
+O teste de Chow pode “apontar para onde os coeficientes mudam mais” — isso não garante que a data exata seja exatamente o momento real de mudança de política, pode ser uma aproximação.
+
+Se houver quebras múltiplas ou gradualidades (regime de transição), outras metodologias (testes de quebra com múltiplos regimes, modelagem de Markov-Switching, ou estimação de modelo com quebra endógena) podem ser mais apropriadas.
+
+Conclusão
+
+Sim, é plausível e justificável que haja uma quebra estrutural na Selic por volta de junho de 2017, no contexto de um forte ciclo de queda de juros e redefinição das expectativas de equilíbrio.
+
+Esse ponto pode refletir a transição para um novo “regime de juros mais baixo” (persistência e média diferente) para a Selic.
+
+Para reforçar sua análise, vale cruzar: (i) os resultados do teste de Chow, (ii) os modelos de previsão / regra de Taylor usados pelo BC, (iii) os comunicados do Copom e os relatórios do BC naquele período, (iv) testes de quebra estrutural alternativos (ex: Bai–Perron).
+```
+
+Finalizada a metodologia e seus comentários, já entramos nos resultados das estimações, que são todas essas tabelas dos resultados. Devemos deixá-las boas para as apresentações.
+
+Ao fim, damos as conclusões do exercício, falamos a respeito da robustez das estimações, falamos da "A resposta a choques inflacionários é particularmente forte, caracterizando uma postura de **"falcão assimétrico"**"
+
+Essa apresentação deve ter algo como uns 20-25 minutos, no máximo. Então vamos focar em criar as transparências para atingir esse objetivo!
+
+Não insira nada de código em R ou qualquer chunk no documento. Me dê tudo em um único bloco markdown/quarto. E REPITO, UTILIZE O CÓDIGO ABAIXO COMO BASE:
+
+```{qmd}
+## 1. Breve Introdução
+
+O objetivo é estimar uma Regra de Taylor estendida para compreender como o Comitê de Política Monetária (Copom) ajusta a taxa de juros Selic em resposta aos desvios da inflação, flutuações da atividade econômica e desalinhamentos da taxa de câmbio.
+
+A análise utiliza dados mensais e emprega uma abordagem metodológica em três estágios:
+
+1.  **Mínimos Quadrados Ordinários (OLS):** Como baseline para explorar a estrutura do modelo e testar especificações.
+
+2.  **Regressão Quantílica:** Para investigar não-linearidades e assimetrias na resposta do BCB em diferentes regimes econômicos.
+
+3.  **Método Generalizado dos Momentos (GMM):** Para obter estimativas consistentes e robustas, corrigindo o viés de endogeneidade inerente ao modelo.
+
+4. **Métodos Generalizados Quantílicos (QGMM):** Estimativas consistentes e robustas para investigar não-linearidades e assimetrias na resposta do BCB em diferentes regimes econômicos , corrigindo o viés de endogeneidade.
+
+    <details>
+
+    O Quantile GMM (QGMM), proposto por Firpo et al. (2022), é um estimador projetado para obter estimativas consistentes de **coeficientes de regressão quantílica** na presença de **regressores endógenos**. Ele unifica o framework do GMM com a condição de momento fundamental da regressão quantílica.
+
+    **A Condição de Momento Quantílica**
+
+    A metodologia se baseia na transformação da definição de um quantil condicional em uma condição de momento. A definição de que o $\tau$-ésimo quantil condicional do erro, $u_\tau = Y - X'\beta_\tau$, satisfaz $P(u_\tau \le 0 | X) = \tau$ é equivalente à seguinte condição de esperança condicional:
+
+    $$
+    E[\tau - I(Y - X'\beta_\tau \le 0) | X] = 0
+    $$
+
+    onde $I(\cdot)$ é a função indicadora. Para tratar a endogeneidade, introduzimos um vetor de instrumentos $Z$ e, pela lei das esperanças iteradas, formulamos a **condição de momento incondicional** que fundamenta o estimador:
+
+    $$
+    E\left[Z \cdot \left(\tau - I(Y - X'\beta_\tau \le 0)\right)\right] = 0
+    $$
+
+    Esta equação estabelece a ortogonalidade entre os instrumentos e o "erro quantílico", $\psi_\tau = \tau - I(u_\tau \le 0)$.
+
+    **A Função Objetivo GMM**
+
+    O estimador QGMM é obtido minimizando uma forma quadrática da contraparte amostral da condição de momento. A contraparte amostral, $g_n(\beta)$, é definida como:
+
+    $$
+    g_n(\beta) = \frac{1}{n} \sum_{i=1}^{n} z_i \left( \tau - I(y_i - x_i'\beta \le 0) \right)
+    $$
+
+    O estimador $\hat{\beta}_{QGMM}$ é então a solução para o seguinte problema de minimização, que constitui a **função objetivo**:
+
+    $$
+    \hat{\beta}_{QGMM} = \arg\min_{\beta} \left[ g_n(\beta)' W g_n(\beta) \right]
+    $$
+
+    onde $W$ é uma matriz de ponderação simétrica e positiva-definida. Para eficiência assintótica, um procedimento GMM de dois passos é utilizado, onde $W$ é o inverso de uma estimativa consistente da matriz de variância-covariância dos momentos. Devido à natureza não-suave da função objetivo, a otimização é tipicamente realizada com algoritmos numéricos livres de derivadas.
+
+    </details>
+
+## 2. Especificação do Modelo Estrutural
+
+A base da análise é uma Regra de Taylor moderna, inercial (com dinâmica de segunda ordem), e *forward-looking*. A especificação final investigada é:
+
+$$
+i_t = \theta_1 i_{t-1} + \theta_2 i_{t-2} + (1 - \theta_1 - \theta_2) \left [ \overline{rr}_t^{trend} + \pi_t^{meta} + \theta_3 (\pi_{t}^e - \pi_t^{meta}) + \theta_4 h_{t-1} + \theta_5 z_{t-5} \right] + \varepsilon_t^i
+$$
+*(Nota: Uma dummy para a pandemia foi testada e se mostrou não-significante nos modelos mais completos, sendo omitida da especificação final para parcimônia.)*
+
+As variáveis-chave são:
+-   **$i_t$**: Taxa Selic meta.
+
+-   **Inércia ($\theta_1, \theta_2$):** Coeficientes que capturam o gradualismo da política monetária.
+
+-   **$\overline{rr}_t^{trend}$**: Taxa de juros real neutra, estimada como a tendência (Filtro HP) da taxa de juros real esperada *ex-ante*.
+
+-   **Gap de Inflação ($\pi_{t}^e - \pi_t^{meta}$):** Desvio da expectativa de inflação para 12 meses (Focus). $\theta_3$ é o coeficiente de resposta.
+
+-   **Hiato do Produto ($h_{t-1}$):** Desvio cíclico do IBC-Br (ex-agro), com um lag. $\theta_4$ é o coeficiente de resposta.
+
+-   **Gap do Câmbio ($z_{t-5}$):** Desvio cíclico do log do câmbio nominal (R$/US$), com lag de 5 meses para capturar a reação a desalinhamentos persistentes. $\theta_5$ é o coeficiente de resposta.
+
+### Equação Efetivamente Estimada
+
+$$
+\begin{align*}
+(i_t - i_t^{LR}) &= \theta_1 (i_{t-1} - i_t^{LR}) + \theta_2 (i_{t-2} - i_t^{LR}) \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_3}_{\gamma_\pi} (\pi_{t}^e - \pi_t^{meta}) \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_4}_{\gamma_y} h_{t-1} \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_5}_{\gamma_z} z_{t-5} + \varepsilon_t^i
+\end{align*}
+$$
+
+## 3. Metodologia e Principais Resultados
+
+### 3.1. Análise Exploratória (OLS e Regressão Quantílica)
+
+A análise inicial via OLS demonstrou que a especificação mais completa, incluindo inflação, hiato e câmbio, era estatisticamente superior. A investigação subsequente com **Regressão Quantílica** revelou um dos principais achados do estudo:
+
+*   **Não-Linearidade e Assimetria:** A função de reação do BCB não é linear. O Banco Central exibe um comportamento de **"ativismo nos extremos"**, reagindo de forma muito mais agressiva à inflação e ao hiato durante grandes choques (quantis 0.25 e 0.75) do que em períodos de normalidade (mediana, quantil 0.50). A resposta a choques inflacionários é particularmente forte, caracterizando uma postura de **"falcão assimétrico"**.
+
+
+Table: Testes de Estacionariedade (ERS - DF-GLS). H0: A série possui raiz unitária.
+
+|Variável         | Estatística| VC (1%)| VC (5%)|Conclusão      |
+|:----------------|-----------:|-------:|-------:|:--------------|
+|Juros (Selic)    |      -2.737|   -3.48|   -2.89|Rejeita H0 *   |
+|Log Atividade    |      -1.383|   -3.48|   -2.89|Não Rejeita H0 |
+|Log Câmbio       |      -1.573|   -3.48|   -2.89|Não Rejeita H0 |
+|Gap de Inflação  |      -2.058|   -2.57|   -1.94|Rejeita H0 **  |
+|Hiato do Produto |      -4.279|   -2.57|   -1.94|Rejeita H0 *** |
+|Gap do Câmbio    |      -3.757|   -2.57|   -1.94|Rejeita H0 *** |
+
+*Notas: Significância: `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Teste de Validade dos Instrumentos. H0: Todos os instrumentos são exógenos.
+
+|Modelo        | J.Statistic| DF|P.Value |
+|:-------------|-----------:|--:|:-------|
+|GMM M1        |  1.30092705|  1|0.2540  |
+|GMM M2        |  1.70777046|  2|0.4258  |
+|GMM M3        |  5.38021623|  3|0.1460  |
+|QGMM M1 (P25) |  0.09861949|  1|0.7535  |
+|QGMM M1 (P50) |  0.01904367|  1|0.8902  |
+|QGMM M1 (P75) |  0.16254201|  1|0.6868  |
+|QGMM M2 (P25) |  0.43226105|  2|0.8056  |
+|QGMM M2 (P50) |  0.35260908|  2|0.8384  |
+|QGMM M2 (P75) |  0.63174383|  2|0.7292  |
+|QGMM M3 (P25) |  1.85716067|  3|0.6026  |
+|QGMM M3 (P50) |  6.50375997|  3|0.0895  |
+|QGMM M3 (P75) |  0.79305544|  3|0.8511  |
+
+Table: Parâmetros Estruturais (OLS vs. GMM)
+
+|Parâmetro             |OLS M1   |GMM M1   |OLS M2   |GMM M2   |OLS M3   |GMM M3   |
+|:---------------------|:--------|:--------|:--------|:--------|:--------|:--------|
+|Resp. Inflação (θ₃)   |3.559*** |3.447*** |3.562*** |3.453*** |3.402*** |3.240*** |
+|                      |(0.563)  |(0.400)  |(0.608)  |(0.432)  |(0.621)  |(0.509)  |
+|Resp. Hiato (θ₄)      |—        |—        |0.561**  |0.618*** |0.940**  |1.041*** |
+|                      |         |         |(0.253)  |(0.227)  |(0.372)  |(0.351)  |
+|Resp. Câmbio (θ₅)     |—        |—        |—        |—        |0.151*   |0.165**  |
+|                      |         |         |         |         |(0.084)  |(0.068)  |
+|Inércia Total (θ₁+θ₂) |0.939*** |0.938*** |0.945*** |0.944*** |0.951*** |0.953*** |
+|                      |(0.016)  |(0.011)  |(0.017)  |(0.012)  |(0.016)  |(0.011)  |
+
+*Notas: Erros-padrão entre parênteses. Significância: `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Parâmetros Estruturais - Modelo 1 (QR vs. QGMM)
+
+| Parâmetro                 | RQ (Mediana) | QGMM (Mediana) | RQ [Q25, Q75] | QGMM [Q25, Q75] |
+| :------------------------ | :----------: | :------------: | :-----------: | :-------------: |
+| **Inflação ($\theta_3$)** |   2.725**    |    2.725**     | [4.11, 3.93]  |  [3.94, 3.49]   |
+| **Inércia Total**         |   0.965***   |    0.965***    | [0.95, 0.95]  |  [0.95, 0.94]   |
+
+Table: Significância Estatística Quantílica do Modelo 1
+
+| Parâmetro                 | Método | Q25 | Q50 | Q75 |
+| :------------------------ | :----- | :-: | :-: | :-: |
+| **Inflação ($\theta_3$)** | RQ     | **  | **  | *** |
+|                           | QGMM   | *** | **  | *** |
+
+
+*Notas: Significância estatística baseada em erros-padrão Bootstrap. `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Parâmetros Estruturais - Modelo 2 (QR vs. QGMM)
+
+| Parâmetro                 | RQ (Mediana) | QGMM (Mediana) | RQ [Q25, Q75] | QGMM [Q25, Q75] |
+| :------------------------ | :----------: | :------------: | :-----------: | :-------------: |
+| **Inflação ($\theta_3$)** |   3.067**    |    3.033**     | [3.85, 4.02]  |  [3.47, 3.78]   |
+| **Hiato ($\theta_4$)**    |    0.416     |     0.428      | [0.70, 0.28]  |  [0.79, 0.19]   |
+| **Inércia Total**         |   0.967***   |    0.959***    | [0.96, 0.95]  |  [0.96, 0.95]   |
+
+Table: Significância Estatística Quantílica do Modelo 2
+
+| Parâmetro                 | Método | Q25 | Q50 | Q75 |
+| :------------------------ | :----: | :-: | :-: | :-: |
+| **Inflação ($\theta_3$)** |   RQ   | **  | **  | *** |
+|                           |  QGMM  | **  | **  | *** |
+| **Hiato ($\theta_4$)**    |   RQ   |  *  |     |     |
+|                           |  QGMM  |     |     |     |
+
+*Notas: Significância estatística baseada em erros-padrão Bootstrap. `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Parâmetros Estruturais - Modelo 3 (QR vs. QRGMM)
+
+| Parâmetro        | RQ (Mediana) | QGMM (Mediana) | RQ [Q25,Q75] | QGMM [Q25,Q75] |
+|------------------|--------------|----------------|--------------|----------------|
+| Inflação (θ₃)    | 2.725**      | 2.725**        | [4.11, 3.93] | [3.94, 3.49]   |
+| Hiato (θ₄)       | 0.416        | 0.428          | [0.70, 0.28] | [0.79, 0.19]   |
+| Câmbio (θ₅)      | 0.333*       | 0.175*         | [0.51, 0.04] | [0.42, 0.05]   |
+| Inércia          | 0.965***     | 0.965***       | [0.95, 0.95] | [0.95, 0.94]   |
+
+*Notas: Significância estatística baseada em erros-padrão Bootstrap. `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Significância Estatística Quantílica do Modelo 3
+
+| Parâmetro    | Método | Q25 | Q50 | Q75 |
+|--------------|--------|-----|-----|-----|
+| Inflação θ₃  | RQ     | **  | **  | *** |
+|              | QGMM   | *** | **  | *** |
+| Hiato θ₄     | RQ     | *   |     |     |
+|              | QGMM   |     |     |     |
+| Câmbio θ₅    | RQ     |     | *   |     |
+|              | QGMM   | *   | *   |     |
+
+*Notas: Significância estatística baseada em erros-padrão Bootstrap. `*** p<0.01`, `** p<0.05`, `* p<0.1`.*
+
+Table: Comparativo Final do Modelo 3
+
+| Parâmetro Estrutural                    | Resposta Média (GMM) | QGMM (P25 - Afrouxamento) | QGMM (P50 - Mediana) | QGMM (P75 - Aperto) |
+| :-------------------------------------- | :------------------: | :-----------------------: | :------------------: | :-----------------: |
+| **Resp. Inflação ($\theta_3$)**         |       3.844***       |          4.546*           |        2.214*        |      3.844***       |
+|                                         |       (7.664)        |         (12.948)          |       (37.950)       |       (7.664)       |
+| **Resp. Hiato ($\theta_4$)**            |        0.431         |          2.019*           |        0.891*        |        0.431        |
+|                                         |       (3.001)        |         (84.510)          |       (65.734)       |       (3.001)       |
+| **Resp. Câmbio ($\theta_5$)**           |        0.046         |          0.420*           |        0.175*        |        0.046        |
+|                                         |       (0.445)        |         (13.244)          |       (10.736)       |       (0.445)       |
+| **Inércia Total ($\theta_1+\theta_2$)** |       0.952***       |         0.972***          |       0.942***       |      0.952***       |
+|                                         |       (0.021)        |          (0.017)          |       (0.020)        |       (0.021)       |
+
+*Notas: Estimativas para o Modelo 3 (especificação completa). Erros-padrão Bootstrap entre parênteses. Significância: `*** p<0.01`, `** p<0.05`, `* p<0.1`.*`
+```

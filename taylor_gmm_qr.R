@@ -11,7 +11,9 @@ pacman::p_load(
   gmm,
   ivreg
 )
+################################################################################
 
+# data -------------------------------------------------------------------
 ## inflation_expectations_12_months_ahead
 exp_inf <- rbcb::get_twelve_months_inflation_expectations(indic = "IPCA") |>
   filter(base == 0) |>
@@ -316,19 +318,22 @@ dados_reg_adj <- dados_reg |>
     )
   ) |>
   drop_na()
+################################################################################
 
+# ols_models -------------------------------------------------------------
 ## ols_model1_response_to_inflation_gap
 ols_model1 <- lm(
   juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap,
   data = dados_reg_adj
 )
-summary(ols_model1)
+coeftest(ols_model1, vcov = NeweyWest(ols_model1))
 
 coefs_ols1 <- coef(ols_model1)
 theta1_ols1 <- coefs_ols1["juros_gap_lag1"]
 theta2_ols1 <- coefs_ols1["juros_gap_lag2"]
 gamma_ols1 <- coefs_ols1["inf_gap"]
 theta3_ols1 <- gamma_ols1 / (1 - theta1_ols1 - theta2_ols1)
+
 cat("\n--- Parâmetros Estruturais (OLS) ---\n")
 cat("Theta 1 (inércia 1):", round(theta1_ols1, 3), "\n")
 cat("Theta 2 (inércia 2):", round(theta2_ols1, 3), "\n")
@@ -370,11 +375,7 @@ coeftest(ols_model2, vcov = NeweyWest(ols_model2))
 
 ## ols_model3_response_to_all_before_and_exchange_rate_gap
 ols_model3 <- lm(
-  juros_gap ~ juros_gap_lag1 +
-    juros_gap_lag2 +
-    inf_gap +
-    hiato_ex_agro_lag1 +
-    usdbrl_gap_lag5,
+  juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1 + usdbrl_gap_lag5,
   data = dados_reg_adj
 )
 summary(ols_model3)
@@ -403,7 +404,9 @@ lmtest::dwtest(ols_model3)
 lmtest::bgtest(ols_model3)
 shapiro.test(residuals(ols_model3))
 coeftest(ols_model3, vcov = NeweyWest(ols_model3))
+################################################################################
 
+# qr_models --------------------------------------------------------------
 ## qr_model1_response_to_inflation_gap
 qr_model1 <- rq(
   juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap,
@@ -427,7 +430,6 @@ theta3_qr1_25 <- gamma_qr1_25 / (1 - theta1_qr1_25 - theta2_qr1_25)
 theta3_qr1_50 <- gamma_qr1_50 / (1 - theta1_qr1_50 - theta2_qr1_50)
 theta3_qr1_75 <- gamma_qr1_75 / (1 - theta1_qr1_75 - theta2_qr1_75)
 
-
 cat("\n--- Parâmetros Estruturais (Quantile Regression) ---\n")
 cat("Theta 1 (inércia 1) P25:", round(theta1_qr1_25, 3), "\n")
 cat("Theta 1 (inércia 1) P50:", round(theta1_qr1_50, 3), "\n")
@@ -449,27 +451,21 @@ summary(qr_model2)
 summary(qr_model2, se = "boot", R = 2000, bsmethod = "xy")
 
 coefs_qr2 <- coef(qr_model2)
-
 theta1_qr2_25 <- coefs_qr2[2, 1]
 theta1_qr2_50 <- coefs_qr2[2, 2]
 theta1_qr2_75 <- coefs_qr2[2, 3]
-
 theta2_qr2_25 <- coefs_qr2[3, 1]
 theta2_qr2_50 <- coefs_qr2[3, 2]
 theta2_qr2_75 <- coefs_qr2[3, 3]
-
 gamma_pi_qr2_25 <- coefs_qr2[4, 1]
 gamma_pi_qr2_50 <- coefs_qr2[4, 2]
 gamma_pi_qr2_75 <- coefs_qr2[4, 3]
-
 gamma_y_qr2_25 <- coefs_qr2[5, 1]
 gamma_y_qr2_50 <- coefs_qr2[5, 2]
 gamma_y_qr2_75 <- coefs_qr2[5, 3]
-
 theta3_qr2_25 <- gamma_pi_qr2_25 / (1 - theta1_qr2_25 - theta2_qr2_25)
 theta3_qr2_50 <- gamma_pi_qr2_50 / (1 - theta1_qr2_50 - theta2_qr2_50)
 theta3_qr2_75 <- gamma_pi_qr2_75 / (1 - theta1_qr2_75 - theta2_qr2_75)
-
 theta4_qr2_25 <- gamma_y_qr2_25 / (1 - theta1_qr2_25 - theta2_qr2_25)
 theta4_qr2_50 <- gamma_y_qr2_50 / (1 - theta1_qr2_50 - theta2_qr2_50)
 theta4_qr2_75 <- gamma_y_qr2_75 / (1 - theta1_qr2_75 - theta2_qr2_75)
@@ -502,25 +498,21 @@ summary(qr_model3)
 summary(qr_model3, se = "boot", R = 2000, bsmethod = "xy")
 
 coefs_qr3 <- coef(qr_model3)
-
 theta1_qr3_25 <- coefs_qr3[2, 1]
 theta2_qr3_25 <- coefs_qr3[3, 1]
 gamma_pi_qr3_25 <- coefs_qr3[4, 1]
 gamma_y_qr3_25 <- coefs_qr3[5, 1]
 gamma_er_qr3_25 <- coefs_qr3[6, 1]
-
 theta1_qr3_50 <- coefs_qr3[2, 2]
 theta2_qr3_50 <- coefs_qr3[3, 2]
 gamma_pi_qr3_50 <- coefs_qr3[4, 2]
 gamma_y_qr3_50 <- coefs_qr3[5, 2]
 gamma_er_qr3_50 <- coefs_qr3[6, 2]
-
 theta1_qr3_75 <- coefs_qr3[2, 3]
 theta2_qr3_75 <- coefs_qr3[3, 3]
 gamma_pi_qr3_75 <- coefs_qr3[4, 3]
 gamma_y_qr3_75 <- coefs_qr3[5, 3]
 gamma_er_qr3_75 <- coefs_qr3[6, 3]
-
 theta3_qr3_25 <- gamma_pi_qr3_25 / (1 - theta1_qr3_25 - theta2_qr3_25)
 theta4_qr3_25 <- gamma_y_qr3_25 / (1 - theta1_qr3_25 - theta2_qr3_25)
 theta5_qr3_25 <- gamma_er_qr3_25 / (1 - theta1_qr3_25 - theta2_qr3_25)
@@ -547,8 +539,9 @@ cat("Theta 4 (resposta ao hiato) P75:", round(theta4_qr3_75, 3), "\n")
 cat("Theta 5 (resposta ao câmbio) P25:", round(theta5_qr3_25, 3), "\n")
 cat("Theta 5 (resposta ao câmbio) P50:", round(theta5_qr3_50, 3), "\n")
 cat("Theta 5 (resposta ao câmbio) P75:", round(theta5_qr3_75, 3), "\n")
+################################################################################
 
-
+# gmm_models -------------------------------------------------------------
 ## gmm_model1_response_to_inflation_gap
 gmm_model1 <- gmm(
   juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap,
@@ -583,12 +576,7 @@ summary(iv_model1, diagnostics = TRUE)
 ## gmm_model2_response_to_inflation_gap_and_output_gap
 gmm_model2 <- gmm(
   juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1,
-  ~ juros_gap_lag1 +
-    juros_gap_lag2 +
-    inf_gap_lag1 +
-    inf_gap_lag2 +
-    hiato_ex_agro_lag2 +
-    hiato_ex_agro_lag3,
+  ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3,
   data = dados_reg_adj
 )
 summary(gmm_model2)
@@ -685,37 +673,17 @@ iv_model3 <- ivreg(
 )
 
 summary(iv_model3, diagnostics = TRUE)
+################################################################################
 
+# qr_gmm_models ----------------------------------------------------------
 formula_m1 <- juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap
-instruments_m1 <- ~ juros_gap_lag1 +
-  juros_gap_lag2 +
-  inf_gap_lag1 +
-  inf_gap_lag2
+instruments_m1 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2
 
-formula_m2 <- juros_gap ~ juros_gap_lag1 +
-  juros_gap_lag2 +
-  inf_gap +
-  hiato_ex_agro_lag1
-instruments_m2 <- ~ juros_gap_lag1 +
-  juros_gap_lag2 +
-  inf_gap_lag1 +
-  inf_gap_lag2 +
-  hiato_ex_agro_lag2 +
-  hiato_ex_agro_lag3
+formula_m2 <- juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1
+instruments_m2 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3
 
-formula_m3 <- juros_gap ~ juros_gap_lag1 +
-  juros_gap_lag2 +
-  inf_gap +
-  hiato_ex_agro_lag1 +
-  usdbrl_gap_lag5
-instruments_m3 <- ~ juros_gap_lag1 +
-  juros_gap_lag2 +
-  inf_gap_lag1 +
-  inf_gap_lag2 +
-  hiato_ex_agro_lag2 +
-  hiato_ex_agro_lag3 +
-  usdbrl_gap_lag6 +
-  usdbrl_gap_lag7
+formula_m3 <- juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1 + usdbrl_gap_lag5
+instruments_m3 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3 + usdbrl_gap_lag6 + usdbrl_gap_lag7
 
 gmm_qr_m125 <- gmm_qr(
   formula_m1,
@@ -782,7 +750,6 @@ gmm_qr_m375 <- gmm_qr(
 summary(gmm_qr_m325)
 summary(gmm_qr_m350)
 summary(gmm_qr_m375)
-
 
 models_to_estimate <- list(
   "Modelo 1" = list(formula = formula_m1, instruments = instruments_m1),
@@ -885,178 +852,4 @@ for (model_name in names(all_qgmm_results)) {
   cat("\n\n--- Parâmetros Estruturais (QGMM -", model_name, ") ---\n")
   print(round(all_qgmm_results[[model_name]], 3))
 }
-
-
-# ==============================================================================
-# EXERCÍCIO DE CONTRA-PROVA: ESTIMAÇÃO INCORRETA (SEM TRANSFORMAÇÃO)
-# AVISO: Os resultados a seguir são viesados e inconsistentes devido à
-# má especificação do modelo (viés de variável omitida).
-# ==============================================================================
-
-# --- 1. Definição das Fórmulas e Instrumentos para a abordagem "Ingênua" ---
-
-# Modelo 1
-formula_m1_naive <- selic ~ selic_lag1 + selic_lag2 + inf_gap
-instruments_m1_naive <- ~ selic_lag1 + selic_lag2 + inf_gap_lag2 + inf_gap_lag3
-
-# Modelo 2
-formula_m2_naive <- selic ~ selic_lag1 +
-  selic_lag2 +
-  inf_gap +
-  hiato_ex_agro_lag1
-instruments_m2_naive <- ~ selic_lag1 +
-  selic_lag2 +
-  inf_gap_lag2 +
-  inf_gap_lag3 +
-  hiato_ex_agro_lag2 +
-  hiato_ex_agro_lag3
-
-# Modelo 3
-formula_m3_naive <- selic ~ selic_lag1 +
-  selic_lag2 +
-  inf_gap +
-  hiato_ex_agro_lag1 +
-  usdbrl_gap_lag5
-instruments_m3_naive <- ~ selic_lag1 +
-  selic_lag2 +
-  inf_gap_lag2 +
-  inf_gap_lag3 +
-  hiato_ex_agro_lag2 +
-  hiato_ex_agro_lag3 +
-  usdbrl_gap_lag6 +
-  usdbrl_gap_lag7
-
-
-# --- 2. Estimação GMM para os modelos "ingênuos" ---
-cat("\n\n--- INICIANDO ESTIMAÇÃO GMM (ESPECIFICAÇÃO INCORRETA) ---\n")
-
-# GMM Modelo 1
-gmm_model1_naive <- gmm(
-  formula_m1_naive,
-  x = instruments_m1_naive,
-  data = dados_reg_adj
-)
-summary(gmm_model1_naive)
-coefs_gmm1_n <- coef(gmm_model1_naive)
-theta3_gmm1_n <- coefs_gmm1_n["inf_gap"] /
-  (1 - coefs_gmm1_n["selic_lag1"] - coefs_gmm1_n["selic_lag2"])
-cat(
-  "\n--- Parâmetros Estruturais (GMM Incorreto M1): Theta_3 =",
-  round(theta3_gmm1_n, 3),
-  "---\n"
-)
-
-# GMM Modelo 2
-gmm_model2_naive <- gmm(
-  formula_m2_naive,
-  x = instruments_m2_naive,
-  data = dados_reg_adj
-)
-summary(gmm_model2_naive)
-coefs_gmm2_n <- coef(gmm_model2_naive)
-theta3_gmm2_n <- coefs_gmm2_n["inf_gap"] /
-  (1 - coefs_gmm2_n["selic_lag1"] - coefs_gmm2_n["selic_lag2"])
-theta4_gmm2_n <- coefs_gmm2_n["hiato_ex_agro_lag1"] /
-  (1 - coefs_gmm2_n["selic_lag1"] - coefs_gmm2_n["selic_lag2"])
-cat(
-  "\n--- Parâmetros Estruturais (GMM Incorreto M2): Theta_3 =",
-  round(theta3_gmm2_n, 3),
-  ", Theta_4 =",
-  round(theta4_gmm2_n, 3),
-  "---\n"
-)
-
-# GMM Modelo 3
-gmm_model3_naive <- gmm(
-  formula_m3_naive,
-  x = instruments_m3_naive,
-  data = dados_reg_adj
-)
-summary(gmm_model3_naive)
-coefs_gmm3_n <- coef(gmm_model3_naive)
-theta3_gmm3_n <- coefs_gmm3_n["inf_gap"] /
-  (1 - coefs_gmm3_n["selic_lag1"] - coefs_gmm3_n["selic_lag2"])
-theta4_gmm3_n <- coefs_gmm3_n["hiato_ex_agro_lag1"] /
-  (1 - coefs_gmm3_n["selic_lag1"] - coefs_gmm3_n["selic_lag2"])
-theta5_gmm3_n <- coefs_gmm3_n["usdbrl_gap_lag5"] /
-  (1 - coefs_gmm3_n["selic_lag1"] - coefs_gmm3_n["selic_lag2"])
-cat(
-  "\n--- Parâmetros Estruturais (GMM Incorreto M3): Theta_3 =",
-  round(theta3_gmm3_n, 3),
-  ", Theta_4 =",
-  round(theta4_gmm3_n, 3),
-  ", Theta_5 =",
-  round(theta5_gmm3_n, 3),
-  "---\n"
-)
-
-
-# --- 3. Estimação QGMM para o modelo "ingênuo" mais completo (M3) ---
-cat(
-  "\n\n--- INICIANDO ESTIMAÇÃO QGMM (ESPECIFICAÇÃO INCORRETA - Modelo 3) ---\n"
-)
-
-# Lista para armazenar resultados
-qgmm_results_m3_naive <- list()
-taus <- c(0.25, 0.50, 0.75)
-
-for (tau_val in taus) {
-  cat("Estimando QGMM Incorreto para tau =", tau_val, "\n")
-
-  model_fit_n <- gmm_qr(
-    formula = formula_m3_naive,
-    instruments = instruments_m3_naive,
-    data = dados_reg_adj,
-    tau = tau_val
-  )
-
-  coefs_n <- model_fit_n$coefficients
-  theta1_n <- coefs_n["selic_lag1"]
-  theta2_n <- coefs_n["selic_lag2"]
-
-  params_n <- c(
-    theta3 = unname(coefs_n["inf_gap"] / (1 - theta1_n - theta2_n)),
-    theta4 = unname(coefs_n["hiato_ex_agro_lag1"] / (1 - theta1_n - theta2_n)),
-    theta5 = unname(coefs_n["usdbrl_gap_lag5"] / (1 - theta1_n - theta2_n))
-  )
-
-  qgmm_results_m3_naive[[as.character(tau_val)]] <- params_n
-}
-
-# Apresenta os resultados
-cat("\n\n--- Parâmetros Estruturais (QGMM Incorreto - Modelo 3) ---\n")
-results_df_m3_n <- do.call(rbind, qgmm_results_m3_naive)
-rownames(results_df_m3_n) <- paste0("P", taus * 100)
-print(round(results_df_m3_n, 3))
-
-
-# GMM Modelo 1
-gmmqr_model1_naive <- gmm_qr(
-  formula_m1_naive,
-  instruments_m1_naive,
-  data = dados_reg_adj,
-  tau = .75
-)
-summary(gmmqr_model1_naive)
-
-# GMM Modelo 2
-gmmqr_model2_naive <- gmm_qr(
-  formula_m2_naive,
-  instruments_m2_naive,
-  data = dados_reg_adj,
-  tau = .5
-)
-summary(gmmqr_model2_naive)
-
-# GMM Modelo 3
-gmmqr_model3_naive <- gmm_qr(
-  formula_m3_naive,
-  instruments_m3_naive,
-  data = dados_reg_adj,
-  tau = .5
-)
-summary(gmmqr_model3_naive)
-
-summary(gmm_qr_m150)
-summary(gmm_qr_m250)
-summary(gmm_qr_m350)
+################################################################################

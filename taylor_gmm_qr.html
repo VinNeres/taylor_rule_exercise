@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Resultados Preliminares</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="taylor_gmm_qr_files/libs/clipboard/clipboard.min.js"></script>
+<script src="taylor_gmm_qr_files/libs/quarto-html/quarto.js"></script>
+<script src="taylor_gmm_qr_files/libs/quarto-html/popper.min.js"></script>
+<script src="taylor_gmm_qr_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="taylor_gmm_qr_files/libs/quarto-html/anchor.min.js"></script>
+<link href="taylor_gmm_qr_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="taylor_gmm_qr_files/libs/quarto-html/quarto-syntax-highlighting-29e2c20b02301cfff04dc8050bf30c7e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="taylor_gmm_qr_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="taylor_gmm_qr_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="taylor_gmm_qr_files/libs/bootstrap/bootstrap-933a14f46f0e4d1503cecf416b5e09b4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Resultados Preliminares</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="breve-introdução" class="level2">
+<h2 class="anchored" data-anchor-id="breve-introdução">1. Breve Introdução</h2>
+<p>O objetivo é estimar uma Regra de Taylor estendida para compreender como o Comitê de Política Monetária (Copom) ajusta a taxa de juros Selic em resposta aos desvios da inflação, flutuações da atividade econômica e desalinhamentos da taxa de câmbio.</p>
+<p>A análise utiliza dados mensais e emprega uma abordagem metodológica em três estágios:</p>
+<ol type="1">
+<li><p><strong>Mínimos Quadrados Ordinários (OLS):</strong> Como baseline para explorar a estrutura do modelo e testar especificações.</p></li>
+<li><p><strong>Regressão Quantílica:</strong> Para investigar não-linearidades e assimetrias na resposta do BCB em diferentes regimes econômicos.</p></li>
+<li><p><strong>Método Generalizado dos Momentos (GMM):</strong> Para obter estimativas consistentes e robustas, corrigindo o viés de endogeneidade inerente ao modelo.</p></li>
+<li><p><strong>Métodos Generalizados Quantílicos (QGMM):</strong> Estimativas consistentes e robustas para investigar não-linearidades e assimetrias na resposta do BCB em diferentes regimes econômicos , corrigindo o viés de endogeneidade.</p>
+<details>
+<p>O Quantile GMM (QGMM), proposto por Firpo et al.&nbsp;(2022), é um estimador projetado para obter estimativas consistentes de <strong>coeficientes de regressão quantílica</strong> na presença de <strong>regressores endógenos</strong>. Ele unifica o framework do GMM com a condição de momento fundamental da regressão quantílica.</p>
+<p><strong>A Condição de Momento Quantílica</strong></p>
+<p>A metodologia se baseia na transformação da definição de um quantil condicional em uma condição de momento. A definição de que o <span class="math inline">\(\tau\)</span>-ésimo quantil condicional do erro, <span class="math inline">\(u_\tau = Y - X'\beta_\tau\)</span>, satisfaz <span class="math inline">\(P(u_\tau \le 0 | X) = \tau\)</span> é equivalente à seguinte condição de esperança condicional:</p>
+<p><span class="math display">\[
+E[\tau - I(Y - X'\beta_\tau \le 0) | X] = 0
+\]</span></p>
+<p>onde <span class="math inline">\(I(\cdot)\)</span> é a função indicadora. Para tratar a endogeneidade, introduzimos um vetor de instrumentos <span class="math inline">\(Z\)</span> e, pela lei das esperanças iteradas, formulamos a <strong>condição de momento incondicional</strong> que fundamenta o estimador:</p>
+<p><span class="math display">\[
+E\left[Z \cdot \left(\tau - I(Y - X'\beta_\tau \le 0)\right)\right] = 0
+\]</span></p>
+<p>Esta equação estabelece a ortogonalidade entre os instrumentos e o “erro quantílico”, <span class="math inline">\(\psi_\tau = \tau - I(u_\tau \le 0)\)</span>.</p>
+<p><strong>A Função Objetivo GMM</strong></p>
+<p>O estimador QGMM é obtido minimizando uma forma quadrática da contraparte amostral da condição de momento. A contraparte amostral, <span class="math inline">\(g_n(\beta)\)</span>, é definida como:</p>
+<p><span class="math display">\[
+g_n(\beta) = \frac{1}{n} \sum_{i=1}^{n} z_i \left( \tau - I(y_i - x_i'\beta \le 0) \right)
+\]</span></p>
+<p>O estimador <span class="math inline">\(\hat{\beta}_{QGMM}\)</span> é então a solução para o seguinte problema de minimização, que constitui a <strong>função objetivo</strong>:</p>
+<p><span class="math display">\[
+\hat{\beta}_{QGMM} = \arg\min_{\beta} \left[ g_n(\beta)' W g_n(\beta) \right]
+\]</span></p>
+<p>onde <span class="math inline">\(W\)</span> é uma matriz de ponderação simétrica e positiva-definida. Para eficiência assintótica, um procedimento GMM de dois passos é utilizado, onde <span class="math inline">\(W\)</span> é o inverso de uma estimativa consistente da matriz de variância-covariância dos momentos. Devido à natureza não-suave da função objetivo, a otimização é tipicamente realizada com algoritmos numéricos livres de derivadas.</p>
+</details></li>
+</ol>
+</section>
+<section id="especificação-do-modelo-estrutural" class="level2">
+<h2 class="anchored" data-anchor-id="especificação-do-modelo-estrutural">2. Especificação do Modelo Estrutural</h2>
+<p>A base da análise é uma Regra de Taylor moderna, inercial (com dinâmica de segunda ordem), e <em>forward-looking</em>. A especificação final investigada é:</p>
+<p><span class="math display">\[
+i_t = \theta_1 i_{t-1} + \theta_2 i_{t-2} + (1 - \theta_1 - \theta_2) \left [ \overline{rr}_t^{trend} + \pi_t^{meta} + \theta_3 (\pi_{t}^e - \pi_t^{meta}) + \theta_4 h_{t-1} + \theta_5 z_{t-5} \right] + \varepsilon_t^i
+\]</span> <em>(Nota: Uma dummy para a pandemia foi testada e se mostrou não-significante nos modelos mais completos, sendo omitida da especificação final para parcimônia.)</em></p>
+<p>As variáveis-chave são: - <strong><span class="math inline">\(i_t\)</span></strong>: Taxa Selic meta.</p>
+<ul>
+<li><p><strong>Inércia (<span class="math inline">\(\theta_1, \theta_2\)</span>):</strong> Coeficientes que capturam o gradualismo da política monetária.</p></li>
+<li><p><strong><span class="math inline">\(\overline{rr}_t^{trend}\)</span></strong>: Taxa de juros real neutra, estimada como a tendência (Filtro HP) da taxa de juros real esperada <em>ex-ante</em>.</p></li>
+<li><p><strong>Gap de Inflação (<span class="math inline">\(\pi_{t}^e - \pi_t^{meta}\)</span>):</strong> Desvio da expectativa de inflação para 12 meses (Focus). <span class="math inline">\(\theta_3\)</span> é o coeficiente de resposta.</p></li>
+<li><p><strong>Hiato do Produto (<span class="math inline">\(h_{t-1}\)</span>):</strong> Desvio cíclico do IBC-Br (ex-agro), com um lag. <span class="math inline">\(\theta_4\)</span> é o coeficiente de resposta.</p></li>
+<li><p><strong>Gap do Câmbio (<span class="math inline">\(z_{t-5}\)</span>):</strong> Desvio cíclico do log do câmbio nominal (R<span class="math inline">\(/US\)</span>), com lag de 5 meses para capturar a reação a desalinhamentos persistentes. <span class="math inline">\(\theta_5\)</span> é o coeficiente de resposta.</p></li>
+</ul>
+<section id="equação-efetivamente-estimada" class="level3">
+<h3 class="anchored" data-anchor-id="equação-efetivamente-estimada">Equação Efetivamente Estimada</h3>
+<p><span class="math display">\[
+\begin{align*}
+(i_t - i_t^{LR}) &amp;= \theta_1 (i_{t-1} - i_t^{LR}) + \theta_2 (i_{t-2} - i_t^{LR}) \\
+&amp;+ \underbrace{(1-\theta_1-\theta_2)\theta_3}_{\gamma_\pi} (\pi_{t}^e - \pi_t^{meta}) \\
+&amp;+ \underbrace{(1-\theta_1-\theta_2)\theta_4}_{\gamma_y} h_{t-1} \\
+&amp;+ \underbrace{(1-\theta_1-\theta_2)\theta_5}_{\gamma_z} z_{t-5} + \varepsilon_t^i
+\end{align*}
+\]</span></p>
+</section>
+</section>
+<section id="metodologia-e-principais-resultados" class="level2">
+<h2 class="anchored" data-anchor-id="metodologia-e-principais-resultados">3. Metodologia e Principais Resultados</h2>
+<section id="análise-exploratória-ols-e-regressão-quantílica" class="level3">
+<h3 class="anchored" data-anchor-id="análise-exploratória-ols-e-regressão-quantílica">3.1. Análise Exploratória (OLS e Regressão Quantílica)</h3>
+<p>A análise inicial via OLS demonstrou que a especificação mais completa, incluindo inflação, hiato e câmbio, era estatisticamente superior. A investigação subsequente com <strong>Regressão Quantílica</strong> revelou um dos principais achados do estudo:</p>
+<ul>
+<li><strong>Não-Linearidade e Assimetria:</strong> A função de reação do BCB não é linear. O Banco Central exibe um comportamento de <strong>“ativismo nos extremos”</strong>, reagindo de forma muito mais agressiva à inflação e ao hiato durante grandes choques (quantis 0.25 e 0.75) do que em períodos de normalidade (mediana, quantil 0.50). A resposta a choques inflacionários é particularmente forte, caracterizando uma postura de <strong>“falcão assimétrico”</strong>.</li>
+</ul>
+<table class="caption-top table">
+<caption>Testes de Estacionariedade (ERS - DF-GLS). H0: A série possui raiz unitária.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variável</th>
+<th style="text-align: right;">Estatística</th>
+<th style="text-align: right;">VC (1%)</th>
+<th style="text-align: right;">VC (5%)</th>
+<th style="text-align: left;">Conclusão</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Juros (Selic)</td>
+<td style="text-align: right;">-2.737</td>
+<td style="text-align: right;">-3.48</td>
+<td style="text-align: right;">-2.89</td>
+<td style="text-align: left;">Rejeita H0 *</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Log Atividade</td>
+<td style="text-align: right;">-1.383</td>
+<td style="text-align: right;">-3.48</td>
+<td style="text-align: right;">-2.89</td>
+<td style="text-align: left;">Não Rejeita H0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Log Câmbio</td>
+<td style="text-align: right;">-1.573</td>
+<td style="text-align: right;">-3.48</td>
+<td style="text-align: right;">-2.89</td>
+<td style="text-align: left;">Não Rejeita H0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gap de Inflação</td>
+<td style="text-align: right;">-2.058</td>
+<td style="text-align: right;">-2.57</td>
+<td style="text-align: right;">-1.94</td>
+<td style="text-align: left;">Rejeita H0 **</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hiato do Produto</td>
+<td style="text-align: right;">-4.279</td>
+<td style="text-align: right;">-2.57</td>
+<td style="text-align: right;">-1.94</td>
+<td style="text-align: left;">Rejeita H0 ***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gap do Câmbio</td>
+<td style="text-align: right;">-3.757</td>
+<td style="text-align: right;">-2.57</td>
+<td style="text-align: right;">-1.94</td>
+<td style="text-align: left;">Rejeita H0 ***</td>
+</tr>
+</tbody>
+</table>
+<p><em>Notas: Significância: <code>*** p&lt;0.01</code>, <code>** p&lt;0.05</code>, <code>* p&lt;0.1</code>.</em></p>
+<table class="caption-top table">
+<caption>Teste de Validade dos Instrumentos. H0: Todos os instrumentos são exógenos.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: right;">J.Statistic</th>
+<th style="text-align: right;">DF</th>
+<th style="text-align: left;">P.Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">GMM M1</td>
+<td style="text-align: right;">1.30092705</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">0.2540</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GMM M2</td>
+<td style="text-align: right;">1.70777046</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">0.4258</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GMM M3</td>
+<td style="text-align: right;">5.38021623</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">0.1460</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">QGMM M1 (P25)</td>
+<td style="text-align: right;">0.09861949</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">0.7535</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">QGMM M1 (P50)</td>
+<td style="text-align: right;">0.01904367</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">0.8902</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">QGMM M1 (P75)</td>
+<td style="text-align: right;">0.16254201</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">0.6868</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">QGMM M2 (P25)</td>
+<td style="text-align: right;">0.43226105</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">0.8056</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">QGMM M2 (P50)</td>
+<td style="text-align: right;">0.35260908</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">0.8384</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">QGMM M2 (P75)</td>
+<td style="text-align: right;">0.63174383</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">0.7292</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">QGMM M3 (P25)</td>
+<td style="text-align: right;">1.85716067</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">0.6026</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">QGMM M3 (P50)</td>
+<td style="text-align: right;">6.50375997</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">0.0895</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">QGMM M3 (P75)</td>
+<td style="text-align: right;">0.79305544</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">0.8511</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>Parâmetros Estruturais (OLS vs.&nbsp;GMM)</caption>
+<colgroup>
+<col style="width: 28%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parâmetro</th>
+<th style="text-align: left;">OLS M1</th>
+<th style="text-align: left;">GMM M1</th>
+<th style="text-align: left;">OLS M2</th>
+<th style="text-align: left;">GMM M2</th>
+<th style="text-align: left;">OLS M3</th>
+<th style="text-align: left;">GMM M3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Resp. Inflação (θ₃)</td>
+<td style="text-align: left;">3.559***</td>
+<td style="text-align: left;">3.447***</td>
+<td style="text-align: left;">3.562***</td>
+<td style="text-align: left;">3.453***</td>
+<td style="text-align: left;">3.402***</td>
+<td style="text-align: left;">3.240***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">(0.563)</td>
+<td style="text-align: left;">(0.400)</td>
+<td style="text-align: left;">(0.608)</td>
+<td style="text-align: left;">(0.432)</td>
+<td style="text-align: left;">(0.621)</td>
+<td style="text-align: left;">(0.509)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Resp. Hiato (θ₄)</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">0.561**</td>
+<td style="text-align: left;">0.618***</td>
+<td style="text-align: left;">0.940**</td>
+<td style="text-align: left;">1.041***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">(0.253)</td>
+<td style="text-align: left;">(0.227)</td>
+<td style="text-align: left;">(0.372)</td>
+<td style="text-align: left;">(0.351)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Resp. Câmbio (θ₅)</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">0.151*</td>
+<td style="text-align: left;">0.165**</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">(0.084)</td>
+<td style="text-align: left;">(0.068)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Inércia Total (θ₁+θ₂)</td>
+<td style="text-align: left;">0.939***</td>
+<td style="text-align: left;">0.938***</td>
+<td style="text-align: left;">0.945***</td>
+<td style="text-align: left;">0.944***</td>
+<td style="text-align: left;">0.951***</td>
+<td style="text-align: left;">0.953***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">(0.016)</td>
+<td style="text-align: left;">(0.011)</td>
+<td style="text-align: left;">(0.017)</td>
+<td style="text-align: left;">(0.012)</td>
+<td style="text-align: left;">(0.016)</td>
+<td style="text-align: left;">(0.011)</td>
+</tr>
+</tbody>
+</table>
+<p><em>Notas: Erros-padrão entre parênteses. Significância: <code>*** p&lt;0.01</code>, <code>** p&lt;0.05</code>, <code>* p&lt;0.1</code>.</em></p>
+<table class="caption-top table">
+<caption>Parâmetros Estruturais - Modelo 1 (QR vs.&nbsp;QGMM)</caption>
+<colgroup>
+<col style="width: 31%">
+<col style="width: 15%">
+<col style="width: 17%">
+<col style="width: 16%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parâmetro</th>
+<th style="text-align: center;">RQ (Mediana)</th>
+<th style="text-align: center;">QGMM (Mediana)</th>
+<th style="text-align: center;">RQ [Q25, Q75]</th>
+<th style="text-align: center;">QGMM [Q25, Q75]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Inflação (<span class="math inline">\(\theta_3\)</span>)</strong></td>
+<td style="text-align: center;">2.725**</td>
+<td style="text-align: center;">2.725**</td>
+<td style="text-align: center;">[4.11, 3.93]</td>
+<td style="text-align: center;">[3.94, 3.49]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Inércia Total</strong></td>
+<td style="text-align: center;">0.965***</td>
+<td style="text-align: center;">0.965***</td>
+<td style="text-align: center;">[0.95, 0.95]</td>
+<td style="text-align: center;">[0.95, 0.94]</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>Significância Estatística Quantílica do Modelo 1</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parâmetro</th>
+<th style="text-align: left;">Método</th>
+<th style="text-align: center;">Q25</th>
+<th style="text-align: center;">Q50</th>
+<th style="text-align: center;">Q75</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Inflação (<span class="math inline">\(\theta_3\)</span>)</strong></td>
+<td style="text-align: left;">RQ</td>
+<td style="text-align: center;">**</td>
+<td style="text-align: center;">**</td>
+<td style="text-align: center;">***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">QGMM</td>
+<td style="text-align: center;">***</td>
+<td style="text-align: center;">**</td>
+<td style="text-align: center;">***</td>
+</tr>
+</tbody>
+</table>
+<p><em>Notas: Significância estatística baseada em erros-padrão Bootstrap. <code>*** p&lt;0.01</code>, <code>** p&lt;0.05</code>, <code>* p&lt;0.1</code>.</em></p>
+<table class="caption-top table">
+<caption>Parâmetros Estruturais - Modelo 2 (QR vs.&nbsp;QGMM)</caption>
+<colgroup>
+<col style="width: 31%">
+<col style="width: 15%">
+<col style="width: 17%">
+<col style="width: 16%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parâmetro</th>
+<th style="text-align: center;">RQ (Mediana)</th>
+<th style="text-align: center;">QGMM (Mediana)</th>
+<th style="text-align: center;">RQ [Q25, Q75]</th>
+<th style="text-align: center;">QGMM [Q25, Q75]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Inflação (<span class="math inline">\(\theta_3\)</span>)</strong></td>
+<td style="text-align: center;">3.067**</td>
+<td style="text-align: center;">3.033**</td>
+<td style="text-align: center;">[3.85, 4.02]</td>
+<td style="text-align: center;">[3.47, 3.78]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Hiato (<span class="math inline">\(\theta_4\)</span>)</strong></td>
+<td style="text-align: center;">0.416</td>
+<td style="text-align: center;">0.428</td>
+<td style="text-align: center;">[0.70, 0.28]</td>
+<td style="text-align: center;">[0.79, 0.19]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Inércia Total</strong></td>
+<td style="text-align: center;">0.967***</td>
+<td style="text-align: center;">0.959***</td>
+<td style="text-align: center;">[0.96, 0.95]</td>
+<td style="text-align: center;">[0.96, 0.95]</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<caption>Significância Estatística Quantílica do Modelo 2</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parâmetro</th>
+<th style="text-align: center;">Método</th>
+<th style="text-align: center;">Q25</th>
+<th style="text-align: center;">Q50</th>
+<th style="text-align: center;">Q75</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Inflação (<span class="math inline">\(\theta_3\)</span>)</strong></td>
+<td style="text-align: center;">RQ</td>
+<td style="text-align: center;">**</td>
+<td style="text-align: center;">**</td>
+<td style="text-align: center;">***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;">QGMM</td>
+<td style="text-align: center;">**</td>
+<td style="text-align: center;">**</td>
+<td style="text-align: center;">***</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Hiato (<span class="math inline">\(\theta_4\)</span>)</strong></td>
+<td style="text-align: center;">RQ</td>
+<td style="text-align: center;">*</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;">QGMM</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<p><em>Notas: Significância estatística baseada em erros-padrão Bootstrap. <code>*** p&lt;0.01</code>, <code>** p&lt;0.05</code>, <code>* p&lt;0.1</code>.</em></p>
+<table class="caption-top table">
+<caption>Parâmetros Estruturais - Modelo 3 (QR vs.&nbsp;QRGMM)</caption>
+<colgroup>
+<col style="width: 23%">
+<col style="width: 17%">
+<col style="width: 20%">
+<col style="width: 17%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parâmetro</th>
+<th>RQ (Mediana)</th>
+<th>QGMM (Mediana)</th>
+<th>RQ [Q25,Q75]</th>
+<th>QGMM [Q25,Q75]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inflação (θ₃)</td>
+<td>2.725**</td>
+<td>2.725**</td>
+<td>[4.11, 3.93]</td>
+<td>[3.94, 3.49]</td>
+</tr>
+<tr class="even">
+<td>Hiato (θ₄)</td>
+<td>0.416</td>
+<td>0.428</td>
+<td>[0.70, 0.28]</td>
+<td>[0.79, 0.19]</td>
+</tr>
+<tr class="odd">
+<td>Câmbio (θ₅)</td>
+<td>0.333*</td>
+<td>0.175*</td>
+<td>[0.51, 0.04]</td>
+<td>[0.42, 0.05]</td>
+</tr>
+<tr class="even">
+<td>Inércia</td>
+<td>0.965***</td>
+<td>0.965***</td>
+<td>[0.95, 0.95]</td>
+<td>[0.95, 0.94]</td>
+</tr>
+</tbody>
+</table>
+<p><em>Notas: Significância estatística baseada em erros-padrão Bootstrap. <code>*** p&lt;0.01</code>, <code>** p&lt;0.05</code>, <code>* p&lt;0.1</code>.</em></p>
+<table class="caption-top table">
+<caption>Significância Estatística Quantílica do Modelo 3</caption>
+<thead>
+<tr class="header">
+<th>Parâmetro</th>
+<th>Método</th>
+<th>Q25</th>
+<th>Q50</th>
+<th>Q75</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inflação θ₃</td>
+<td>RQ</td>
+<td>**</td>
+<td>**</td>
+<td>***</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>QGMM</td>
+<td>***</td>
+<td>**</td>
+<td>***</td>
+</tr>
+<tr class="odd">
+<td>Hiato θ₄</td>
+<td>RQ</td>
+<td>*</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td></td>
+<td>QGMM</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Câmbio θ₅</td>
+<td>RQ</td>
+<td></td>
+<td>*</td>
+<td></td>
+</tr>
+<tr class="even">
+<td></td>
+<td>QGMM</td>
+<td>*</td>
+<td>*</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><em>Notas: Significância estatística baseada em erros-padrão Bootstrap. <code>*** p&lt;0.01</code>, <code>** p&lt;0.05</code>, <code>* p&lt;0.1</code>.</em></p>
+<table class="caption-top table">
+<caption>Comparativo Final do Modelo 3</caption>
+<colgroup>
+<col style="width: 31%">
+<col style="width: 16%">
+<col style="width: 20%">
+<col style="width: 16%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parâmetro Estrutural</th>
+<th style="text-align: center;">Resposta Média (GMM)</th>
+<th style="text-align: center;">QGMM (P25 - Afrouxamento)</th>
+<th style="text-align: center;">QGMM (P50 - Mediana)</th>
+<th style="text-align: center;">QGMM (P75 - Aperto)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Resp. Inflação (<span class="math inline">\(\theta_3\)</span>)</strong></td>
+<td style="text-align: center;">3.844***</td>
+<td style="text-align: center;">4.546*</td>
+<td style="text-align: center;">2.214*</td>
+<td style="text-align: center;">3.844***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;">(7.664)</td>
+<td style="text-align: center;">(12.948)</td>
+<td style="text-align: center;">(37.950)</td>
+<td style="text-align: center;">(7.664)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Resp. Hiato (<span class="math inline">\(\theta_4\)</span>)</strong></td>
+<td style="text-align: center;">0.431</td>
+<td style="text-align: center;">2.019*</td>
+<td style="text-align: center;">0.891*</td>
+<td style="text-align: center;">0.431</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;">(3.001)</td>
+<td style="text-align: center;">(84.510)</td>
+<td style="text-align: center;">(65.734)</td>
+<td style="text-align: center;">(3.001)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Resp. Câmbio (<span class="math inline">\(\theta_5\)</span>)</strong></td>
+<td style="text-align: center;">0.046</td>
+<td style="text-align: center;">0.420*</td>
+<td style="text-align: center;">0.175*</td>
+<td style="text-align: center;">0.046</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;">(0.445)</td>
+<td style="text-align: center;">(13.244)</td>
+<td style="text-align: center;">(10.736)</td>
+<td style="text-align: center;">(0.445)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Inércia Total (<span class="math inline">\(\theta_1+\theta_2\)</span>)</strong></td>
+<td style="text-align: center;">0.952***</td>
+<td style="text-align: center;">0.972***</td>
+<td style="text-align: center;">0.942***</td>
+<td style="text-align: center;">0.952***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;">(0.021)</td>
+<td style="text-align: center;">(0.017)</td>
+<td style="text-align: center;">(0.020)</td>
+<td style="text-align: center;">(0.021)</td>
+</tr>
+</tbody>
+</table>
+<p><em>Notas: Estimativas para o Modelo 3 (especificação completa). Erros-padrão Bootstrap entre parênteses. Significância: <code>*** p&lt;0.01</code>, <code>** p&lt;0.05</code>, <code>* p&lt;0.1</code>.</em></p>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
