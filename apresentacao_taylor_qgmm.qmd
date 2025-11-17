@@ -10,6 +10,7 @@ format:
     colortheme: dolphin
     slide-level: 2
     mainfont: "Times New Roman"
+    fontsize: 10pt
     aspectratio: 169
     navigation: horizontal
     section-titles: true
@@ -33,7 +34,7 @@ format:
         }
 ---
 
-# Introdução
+# Introdução e Referências
 
 ## Contexto e Objetivo
 
@@ -69,8 +70,6 @@ format:
   2. Regressão Quantílica para identificar não-linearidade dos regressores;
   3. GMM, estimador robusto à endogeneidade com o uso de instrumentos;
   4. QGMM para estimação robusta em diferentes quantis.
-
-# Revisão de Literatura
 
 ## Literatura Relevante
 
@@ -214,7 +213,7 @@ onde $g_n(\beta) = \frac{1}{n} \sum_{i=1}^{n} z_i \left( \tau - \mathbb{I}(y_i -
 
 ## Base de Dados
 
-**Período**: Dados mensais de 2004 a 2024.
+**Período**: Dados mensais de jan/2006 a ago/2025.
 
 **Fontes**:
 
@@ -229,13 +228,6 @@ onde $g_n(\beta) = \frac{1}{n} \sum_{i=1}^{n} z_i \left( \tau - \mathbb{I}(y_i -
 - Hiato do produto: desvio cíclico do IBC-Br (filtro HP);
 - Gap do câmbio: desvio cíclico do log R\$/US\$ (filtro HP);
 - Taxa real neutra: tendência HP da taxa real ex-ante.
-
-. . .
-
-**Nota sobre dummy pandemia**:
-
-- Testada inicialmente mas **não-significante** nos modelos completos;
-- Omitida da especificação final para parcimônia.
 
 ## Visualização das Séries
 
@@ -567,7 +559,7 @@ Não há um "evento único", mas sim, provavelmente, uma mudança de regime:
 . . .
 
 3. **Quantil 0.75 (aperto)**:
-   - $\theta_{3}$ = 3.84*** (inflação) - **resposta mais precisa**;
+   - $\theta_{3}$ = 3.84*** (inflação);
    - BCB foca fortemente no controle inflacionário;
    - **"Falcão assimétrico"**: reage mais à inflação do que à atividade em momentos de aperto.
 
@@ -586,7 +578,7 @@ Não há um "evento único", mas sim, provavelmente, uma mudança de regime:
 **2. Caracterização como "falcão assimétrico"**
 
 - Em cenários de **aperto** (P75): foco extremo no controle inflacionário;
-- Resposta à inflação é particularmente forte (θ₃ = 3.84***);
+- Resposta à inflação é particularmente forte ($\theta_{3}$ = 3.84***);
 - Hiato e câmbio têm papel secundário nesses momentos.
 
 . . .
@@ -638,7 +630,7 @@ Não há um "evento único", mas sim, provavelmente, uma mudança de regime:
 
 **Limitações**:
 
-- Amostra relativamente curta (2004-2024);
+- Amostra relativamente curta (2006-2025);
 - Quebra estrutural pode afetar estabilidade dos parâmetros;
 - Escolha de instrumentos é sempre discutível.
 
@@ -653,5 +645,3 @@ Não há um "evento único", mas sim, provavelmente, uma mudança de regime:
 - Explorar outras fontes de não-linearidade (limites de confiança, mudança de diretoria);
 - Testar quebras estruturais múltiplas (Bai-Perron);
 - Comparar com outros BCs emergentes.
-
----
