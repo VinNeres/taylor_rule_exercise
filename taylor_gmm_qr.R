@@ -283,8 +283,8 @@ dados_reg <- metas_mensais |>
     selic_lag1 = lag(selic, 1),
     selic_lag2 = lag(selic, 2),
     juros_gap = selic - (rr_trend + meta_ipca),
-    juros_gap_lag1_model = selic_lag1 - (rr_trend + meta_ipca),
-    juros_gap_lag2_model = selic_lag2 - (rr_trend + meta_ipca),
+    juros_gap_lag1 = selic_lag1 - (rr_trend + meta_ipca),
+    juros_gap_lag2 = selic_lag2 - (rr_trend + meta_ipca),
     inf_gap = ipca_exp_12m - meta_ipca,
     covid_dummy = if_else(
       date_ref >= "2020-03" & date_ref <= "2021-12",
@@ -304,7 +304,6 @@ vars_w_lags <- c(
   "usdbrl_var",
   "usdbrl_var_12m",
   "usdbrl_gap",
-  "juros_gap",
   "inf_gap"
 )
 
