@@ -95,6 +95,39 @@
 % Set default figure placement to htbp
 \def\fps@figure{htbp}
 \makeatother
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
 
 \usepackage{booktabs}
 \usepackage{longtable}
@@ -192,32 +225,28 @@ Uma Análise via GMM Quantílico}
 
 \begin{document}
 \maketitle
+\begin{abstract}
+Este artigo investiga não-linearidades na função de reação do Banco
+Central do Brasil através do GMM Quantílico, estimando uma Regra de
+Taylor estendida com dados mensais de 2006 a 2025. Os resultados revelam
+padrões de ``ativismo nos extremos'': em cenários recessivos, o BCB
+exibe forte aversão a quedas da atividade, com resposta ao hiato cinco
+vezes superior à média; em cenários de aperto, adota postura de ``falcão
+assimétrico'', priorizando exclusivamente o controle inflacionário. A
+inércia permanece elevada em todos os regimes, confirmando o gradualismo
+estrutural. Esses achados demonstram que a política monetária brasileira
+é estado-dependente, contrariando modelos lineares convencionais.
+\end{abstract}
 
 
 \begingroup
-\begin{center}
-\large\bf Resumo
-\end{center}
 
-\singlespacing
-
-\noindent  Após a implantação do Plano Real, a flexibilização do câmbio
-no Brasil e o regime de metas da inflação, é crucial analisar o impacto
-das variações no câmbio sobre os preços internos. O método usado foi
-2SLS da Curva de Phillips para dados de 2003 a 2025, e o repasse cambial
-estimado a partir de \emph{Expanding Window Pass Through}. Os resultados
-indicam que os maiores níveis do ERPT ocorrem entre 2015 e 2019, período
-que coincide com instabilidade macroeconômica, com queda a partir de
-2020, possivelmente devido ao fortalecimento das políticas do Banco
-Central e menor indexação da inflação.
-
+\hfill\break
 \hfill\break
 \noindent  \textbf{Palavras-chave: Regra de Taylor; Juros; Estimação
 Quantílica; Momentos Generalizados.}
 
-\noindent  \textbf{JEL: C13, C22, C54, E52, E58}
-
-\endgroup
+\noindent  \textbf{JEL: C13, C22, C54, E52, E58} \endgroup
 
 \newpage{}
 
@@ -252,16 +281,16 @@ Para responder a essa questão, este artigo utiliza o GMM Quantílico -
 QGMM, proposto por Firpo et al.~(2022), que permite estimar coeficientes
 quantílicos na presença de endogeneidade. O método combina a robustez do
 GMM com a flexibilidade da regressão quantílica, constituindo, até onde
-sabemos, a primeira aplicação do QGMM para analisar a função de reação
+sabe-se, a primeira aplicação do QGMM para analisar a função de reação
 de um banco central.
 
-Modelamos uma Regra de Taylor estendida, inercial e forward-looking,
-alinhada ao modelo semiestrutural do BCB\footnote{Especificação original
-  disponível em
+Assim, foi modelado uma Regra de Taylor estendida, inercial e
+forward-looking, alinhada ao modelo semiestrutural do BCB\footnote{Especificação
+  original disponível em
   \href{https://www.bcb.gov.br/content/ri/relatorioinflacao/202406/ri202406b12p.pdf}{Atualização
   dos modelos semiestruturais de pequeno porte}.}, incluindo hiato do
-produto e gap cambial. Utilizamos dados mensais de 2006 a 2025 e
-estimamos a regra nos quantis 0.25, 0.50 e 0.75, representando cenários
+produto e gap cambial. Foram utilizado dados mensais de 2006 a 2025 e a
+regra foi estimada nos quantis 0.25, 0.50 e 0.75, representando cenários
 de afrouxamento, normalidade e aperto monetário, respectivamente. A
 validade dos instrumentos é avaliada via Teste J de Hansen.
 
@@ -435,7 +464,7 @@ A Regressão Quantílica - RQ estima parâmetros nos quantis
 afrouxamento, normalidade e aperto monetário. A RQ evidencia possíveis
 não-linearidades, mas não corrige endogeneidade, mantendo risco de viés.
 
-Utilizamos GMM com instrumentos:
+Foi utilizado GMM com os instrumentos:
 
 \[
 Z_t = {1, i_{t-1}, i_{t-2},(\pi_{t-1}^e - \pi_{t-1}^{meta}),(\pi_{t-2}^e - \pi_{t-2}^{meta}), h_{t-2}, h_{t-3}, z_{t-6},z_{t-7}}
@@ -528,13 +557,15 @@ As variáveis são definidas como segue:
   \(\overline{rr}_t^{trend} + \pi_t^{meta}\).
 \end{itemize}
 
-{[}FIGURA 1: Séries temporais de Selic, Expectativa de Inflação e Meta
---- Painel superior{]}
+\begin{figure}[H]
 
-{[}FIGURA 2: Série temporal do Hiato do Produto --- Painel
-intermediário{]}
+\caption{Variáveis ao longo do tempo}
 
-{[}FIGURA 3: Taxa de Câmbio e sua Tendência HP --- Painel inferior{]}
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{graphs.pdf}
+
+}
+
+\end{figure}%
 
 \subsection{Propriedades
 Estatísticas}\label{propriedades-estatuxedsticas}
@@ -569,28 +600,20 @@ Gap do Câmbio & -3.757 & -1.94 & Rejeita H0 ***\\
 \end{table}
 
 O teste de Chow aplicado à Selic identifica uma quebra estrutural em
-junho de 2017, conforme \textbf{Figura 4}. A data coincide com o final
-de um ciclo de afrouxamento que levou a Selic a 7\% a.a., o mínimo
-histórico até então. Embora não haja um evento discreto específico, a
-quebra sugere uma transição de regime, de juros estruturalmente altos
-(2006--2015) para patamares mais baixos (2017--2019). Essa evidência
-reforça a hipótese de não-linearidade na função de reação, motivando o
-uso do QGMM.
-
-{[}FIGURA 4: Teste de Chow --- Quebra Estrutural na Selic em jun/2017{]}
+junho de 2017. A data coincide com o final de um ciclo de afrouxamento
+que levou a Selic a 7\% a.a., o mínimo histórico até então. Embora não
+haja um evento discreto específico, a quebra sugere uma transição de
+regime, de juros estruturalmente altos (2006--2015) para patamares mais
+baixos (2017--2019). Essa evidência reforça a hipótese de
+não-linearidade na função de reação, motivando o uso do QGMM.
 
 \section{Resultados}\label{resultados}
 
-Antes de interpretar os coeficientes estimados, é fundamental
-estabelecer a validade da estratégia de identificação via variáveis
-instrumentais. A Tabela 2 reporta a estatística J de Hansen e os
-respectivos p-valores para todos os modelos GMM e QGMM estimados. Em
-nenhum caso rejeitamos a hipótese nula de exogeneidade dos instrumentos
-ao nível de 5\%. O p-valor mais baixo ocorre no modelo QGMM M3 para o
-quantil 0.50 (p = 0.090), ainda acima do limiar convencional. Esse
-resultado valida as especificações GMM e QGMM, garantindo que as
-estimativas são consistentes e que a endogeneidade foi adequadamente
-corrigida.
+A Tabela 2 apresenta a estatística J de Hansen para todas as
+especificações GMM e QGMM. Em nenhum caso rejeitamos a exogeneidade dos
+instrumentos a 5\%, validando a estratégia de identificação. O menor
+p-valor (0,090, no QGMM M3 para o quantil 0,50) permanece acima do
+limiar convencional.
 
 \begin{table}[!h]
 \centering
@@ -624,64 +647,38 @@ QGMM M3 (P75) & 0.793 & 3 & 0.851\\
 \end{threeparttable}
 \end{table}
 
-\subsection{Estimativas OLS e GMM: Resposta
-Média}\label{estimativas-ols-e-gmm-resposta-muxe9dia}
+\subsection{Estimativas da Média
+Condicional}\label{estimativas-da-muxe9dia-condicional}
 
-A \textbf{Tabela 4} compara as estimativas OLS e GMM dos parâmetros
-estruturais para as três especificações. Os resultados confirmam os
-consensos estabelecidos pela literatura e revelam padrões importantes.
+A Tabela 3 compara estimativas OLS e GMM. Os principais padrões são:
 
-\textbf{Primeiro}, o coeficiente de resposta à inflação (\(\theta_3\)) é
-robusto e fortemente significante em todas as especificações, variando
-entre 3.24 e 3.56. Esses valores são substancialmente superiores à
-unidade, confirmando que o BCB adere ao Princípio de Taylor: um aumento
-de 1 p.p. no gap de inflação induz uma elevação de mais de 3 p.p. na
-taxa Selic de longo prazo, garantindo que a taxa real de juros se eleve
-e exerça efeito contracionista sobre a demanda agregada. A magnitude
-desses coeficientes posiciona o BCB entre os bancos centrais mais
-\emph{hawkish} em economias emergentes, refletindo tanto o compromisso
-institucional com o regime de metas quanto, possivelmente, a necessidade
-de compensar a memória inflacionária da economia brasileira.
-
-\textbf{Segundo}, a inércia total (\(\theta_1 + \theta_2\)) é
-extremamente elevada, situando-se consistentemente entre 0.94 e 0.95.
-Esse resultado implica que apenas 5-6\% do ajuste necessário da taxa
-Selic em direção ao seu nível de equilíbrio é realizado em cada mês,
-caracterizando um processo de ajustamento muito gradual. A literatura
-atribui esse gradualismo a múltiplos fatores: incerteza sobre o estado
-da economia e sobre os mecanismos de transmissão da política monetária,
-desejo de evitar volatilidade nos mercados financeiros, e preferência
-por construir consenso nas decisões colegiadas do Copom.
-
-\textbf{Terceiro}, a resposta ao hiato do produto (\(\theta_4\)) emerge
-como significante e positiva nas especificações M2 e M3, com valores
-entre 0.56 e 1.04. Esse achado contrasta parcialmente com Holland (2006)
-e outros estudos que reportaram coeficientes não-significantes para o
-hiato. A diferença pode refletir a amostra mais longa utilizada neste
-estudo, que inclui ciclos econômicos mais recentes (crise de 2015-2016,
-pandemia, recuperação), bem como o uso do IBC-Br ex-agro, que é menos
-volátil do que o IBC-Br total. A significância do hiato sugere que o BCB
-opera, de fato, com um mandato dual implícito, preocupando-se não apenas
-com a estabilidade de preços, mas também com a estabilização da
-atividade econômica.
-
-\textbf{Quarto}, a resposta ao gap cambial (\(\theta_5\)) é positiva e
-significante no modelo mais completo (M3), com coeficiente estimado de
-0.165 no GMM. Embora a magnitude seja substancialmente menor do que a
-resposta à inflação, o resultado confirma que o BCB eleva a Selic em
-resposta a depreciações cambiais persistentes, consistente com o
-fenômeno de \emph{fear of floating} documentado para economias
-emergentes. Essa reação pode refletir tanto preocupações com o
-pass-through cambial para a inflação quanto com a sustentabilidade
-externa em um contexto de elevada dolarização de passivos.
-
-\textbf{Quinto}, comparando OLS e GMM, observamos que a correção de
-endogeneidade reduz ligeiramente os coeficientes estimados (em
-particular \(\theta_3\) e \(\theta_4\)), mas não altera as conclusões
-qualitativas. Isso sugere que o viés de endogeneidade no OLS é positivo,
-como teoricamente esperado, mas não é de magnitude suficiente para
-invalidar as inferências. Não obstante, as estimativas GMM são
-preferíveis por sua consistência assintótica.
+\begin{enumerate}
+\def\labelenumi{(\roman{enumi})}
+\item
+  A resposta à inflação (\(\theta_{3}\)) é elevada e estável entre
+  especificações, variando entre 3,24 e 3,56. Os coeficientes acima de 1
+  confirmam aderência ao Princípio de Taylor e caracterizam forte
+  postura hawkish do BCB.
+\item
+  A inércia total (\(\theta_{1}\) + \(\theta_{2}\)) situa-se entre 0,94
+  e 0,95, indicando ajustamento muito gradual da Selic e refletindo
+  cautela frente à incerteza macroeconômica e custos de volatilidade
+  financeira.
+\item
+  O hiato do produto (\(\theta_{4}\)) é significativo em M2 e M3, com
+  coeficientes entre 0,56 e 1,04, sugerindo que o BCB reage de forma
+  sistemática ao ciclo econômico, de modo consistente com um mandato
+  dual implícito.
+\item
+  O gap cambial (\(\theta_{5}\)) é significativo apenas no modelo
+  completo (coeficiente de 0,165), indicando resposta assimétrica a
+  depreciações persistentes, compatível com fear of floating e
+  preocupações com pass-through.
+\item
+  OLS superestima levemente \(\theta_{3}\) e \(\theta_{4}\), mas as
+  conclusões qualitativas não se alteram; o GMM é preferível por
+  corrigir endogeneidade.
+\end{enumerate}
 
 \begin{table}[!h]
 \centering
@@ -713,232 +710,267 @@ Inércia ($\theta_{1}+\theta_{2}$) & 0.939*** & 0.938*** & 0.945*** & 0.944*** &
 \end{threeparttable}
 \end{table}
 
-\subsection{Regressão Quantílica: Primeiras Evidências de
-Não-Linearidade}\label{regressuxe3o-quantuxedlica-primeiras-eviduxeancias-de-nuxe3o-linearidade}
+\subsection{Regressão Quantílica: Evidências Preliminares de
+Não-Linearidade}\label{regressuxe3o-quantuxedlica-eviduxeancias-preliminares-de-nuxe3o-linearidade}
 
-Antes de examinar os resultados do QGMM, que são o foco central da
-análise, reportamos brevemente as estimativas via Regressão Quantílica
-(RQ) simples. Embora essas estimativas não corrijam endogeneidade e
-sejam, portanto, potencialmente inconsistentes, elas fornecem uma
-primeira caracterização dos padrões não-lineares.
+A Tabelas 4 condensa as estimativas via RQ e QGMM para os três modelos.
+Os resultados mostram:
 
-As \textbf{Tabelas 5, 6 e 7} reportam os parâmetros estruturais
-estimados via RQ e QGMM para os Modelos 1, 2 e 3, respectivamente, nos
-três quantis de interesse. Três padrões emergem consistentemente.
+\begin{enumerate}
+\def\labelenumi{(\roman{enumi})}
+\item
+  Forte variação da resposta à inflação entre quantis, com padrão em U
+  no Modelo 1.
+\item
+  Significância estatística heterogênea: hiato e câmbio perdem
+  significância em quantis altos.
+\item
+  A endogeneidade não elimina as não-linearidades; o QGMM tende a
+  ampliá-las e a torná-las mais precisas.
+\end{enumerate}
 
-\textbf{Primeiro}, a resposta à inflação varia consideravelmente entre
-quantis. No Modelo 1 (apenas inflação), o coeficiente \(\theta_3\)
-atinge 4.11 no quantil 0.25, reduz-se para 2.73 na mediana, e eleva-se
-novamente para 3.93 no quantil 0.75. Esse padrão em ``U'' sugere que o
-BCB é mais reativo nos extremos da distribuição --- tanto em cenários de
-afrouxamento quanto de aperto --- do que em situações de normalidade.
+\begin{table}[!h]
+\centering
+\begin{threeparttable}
+\caption{Comparação Consolidada – Regressões Quantílicas (Modelos 1, 2 e 3)}
+\centering
+\fontsize{12}{14}\selectfont
+\begin{tabular}[t]{l|l|c|c|c|c}
+\hline
+Modelo & Parâmetro & RQ P50 & QGMM P50 & RQ P25 e P75 & QGMM P25 e P75\\
+\hline
+Modelo 1 & Inflação ($\theta_{3}$) & 2.725** & 2.725** & [4.11, 3.93] & [3.94, 3.49]\\
+Modelo 1 & Inércia & 0.965*** & 0.965*** & [0.95, 0.95] & [0.95, 0.94]\\
+\hline
+Modelo 2 & Inflação ($\theta_{3}$) & 3.067** & 3.033** & [3.85, 4.02] & [3.47, 3.78]\\
+Modelo 2 & Hiato ($\theta_{4}$) & 0.416 & 0.428 & [0.70, 0.28] & [0.79, 0.19]\\
+Modelo 2 & Inércia & 0.967*** & 0.959*** & [0.96, 0.95] & [0.96, 0.95]\\
+\hline
+Modelo 3 & Inflação ($\theta_{3}$) & 2.725** & 2.725** & [4.11, 3.93] & [3.94, 3.49]\\
+Modelo 3 & Hiato ($\theta_{4}$) & 0.416 & 0.428 & [0.70, 0.28] & [0.79, 0.19]\\
+Modelo 3 & Câmbio ($\theta_{5}$) & 0.333* & 0.175* & [0.51, 0.04] & [0.42, 0.05]\\
+Modelo 3 & Inércia & 0.965*** & 0.965*** & [0.95, 0.95] & [0.95, 0.94]\\
+\hline
+\hline
+\end{tabular}
+\begin{tablenotes}
+\small
+\item [a] * p<0.10, ** p<0.05, *** p<0.01
+\item [b] Cada bloco refere-se às estimativas RQ e QGMM em P25, P50 e P75.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
 
-\textbf{Segundo}, a significância estatística dos coeficientes também
-varia entre quantis. Enquanto a resposta à inflação é significante em
-todos os quantis (embora com níveis de significância variáveis), a
-resposta ao hiato e ao câmbio frequentemente perde significância em
-quantis específicos, particularmente no quantil 0.75.
-
-\textbf{Terceiro}, e mais importante, a comparação entre RQ e QGMM
-revela que a correção de endogeneidade \textbf{não elimina as
-não-linearidades}, mas sim as refina e torna mais precisas. Os padrões
-qualitativos observados na RQ são amplificados no QGMM, como
-discutiremos em detalhe na próxima subseção.
-
-{[}TABELA 5: Parâmetros Estruturais Modelo 1 - RQ vs.~QGMM{]}
-
-{[}TABELA 6: Parâmetros Estruturais Modelo 2 - RQ vs.~QGMM{]}
-
-{[}TABELA 7: Parâmetros Estruturais Modelo 3 - RQ vs.~QGMM{]}
-
-\subsection{QGMM: Não-Linearidades Robustas à
-Endogeneidade}\label{qgmm-nuxe3o-linearidades-robustas-uxe0-endogeneidade}
-
-Os resultados centrais do artigo são apresentados na \textbf{Tabela 8},
-que reporta as estimativas QGMM dos parâmetros estruturais para a
-especificação completa (Modelo 3) em comparação com a estimativa GMM da
-resposta média. As estatísticas t (baseadas em erros-padrão bootstrap)
-são reportadas entre parênteses.
-
-{[}TABELA 8: Comparativo Final - Modelo 3 (GMM vs.~QGMM){]}
-
-Os resultados revelam três achados principais que configuram o padrão de
-\textbf{``ativismo nos extremos''} e \textbf{``falcão assimétrico''}.
-
-\subsubsection{Quantil 0.25: Aversão à
-Recessão}\label{quantil-0.25-aversuxe3o-uxe0-recessuxe3o}
-
-No quantil 0.25, que corresponde a cenários de afrouxamento monetário
-(juros relativamente baixos), o BCB exibe a reação mais intensa a
-\textbf{todos} os fundamentos macroeconômicos:
+Avaliando minuciosamente os resultados de cada quantil é possível
+identificar os três regimes distintos:
 
 \begin{itemize}
 \item
-  \textbf{Resposta à inflação}: \(\hat{\theta}_3 = 4.546\) (estatística
-  t = 12.948). Esse coeficiente é 40\% superior à estimativa média do
-  GMM (3.24) e é o mais elevado entre os três quantis. A interpretação é
-  que, mesmo em contextos de juros baixos --- quando a inflação tende a
-  estar controlada e próxima à meta --- o BCB mantém vigilância extrema
-  sobre expectativas inflacionárias, elevando agressivamente a Selic
-  diante de qualquer sinalização de desancoragem.
+  Quantil 0,25: A reação do BCB é máxima. A resposta à inflação é de
+  4,546; a resposta ao hiato, de 2,019; e a resposta ao câmbio, de
+  0,420. Em cenários de juros baixos e atividade fraca, o BCB reage de
+  forma mais sensível a fundamentos, sugerindo aversão a recessões
+  profundas e maior preocupação com vulnerabilidade externa.
 \item
-  \textbf{Resposta ao hiato}: \(\hat{\theta}_4 = 2.019\) (estatística t
-  = 84.510). Esse é o achado mais notável do artigo. O coeficiente é
-  quase cinco vezes superior à estimativa média do GMM (0.43) e é
-  estatisticamente significante a 1\%. O resultado indica que, em
-  cenários recessivos ou de recuperação lenta --- quando o hiato é
-  negativo e os juros estão baixos --- o BCB exibe forte aversão a
-  aprofundar a contração, reagindo de forma muito mais intensa às
-  flutuações da atividade econômica do que sugere a resposta média. Esse
-  comportamento é consistente com a hipótese de um mandato dual de fato,
-  onde o BCB pondera de forma assimétrica os riscos de recessão e
-  inflação dependendo do estado da economia.
+  Quantil 0,50: Na mediana, os coeficientes convergem para valores
+  próximos à média GMM: resposta à inflação em 2,214, ao hiato em 0,891
+  e ao câmbio em 0,175. Indica condução relativamente linear em
+  contextos macroeconômicos neutros.
 \item
-  \textbf{Resposta ao câmbio}: \(\hat{\theta}_5 = 0.420\) (estatística t
-  = 13.244). A reação ao câmbio também se intensifica no quantil 0.25,
-  sendo quase dez vezes superior à estimativa média. Isso sugere que, em
-  contextos de fragilidade econômica, depreciações cambiais geram
-  preocupações adicionais --- possivelmente relacionadas à
-  sustentabilidade externa ou ao risco de pass-through em um ambiente de
-  baixa capacidade de repasse de custos --- levando o BCB a ser mais
-  reativo.
+  Quantil 0,75: Em regimes de aperto, a resposta à inflação permanece
+  elevada (3,844), enquanto hiato (0,431) e câmbio (0,046) deixam de ser
+  significativos. O BCB passa a priorizar exclusivamente a manutenção da
+  ancoragem inflacionária, reduzindo a sensibilidade a outras variáveis.
+\item
+  Inércia: A soma \(\theta_{1}+\theta_{2}\) permanece entre 0,94 e 0,97
+  em todos os quantis, sugerindo que o gradualismo é estrutural e não
+  depende do regime macroeconômico.
 \end{itemize}
 
-\subsubsection{Quantil 0.50: Normalidade e ``Piloto
-Automático''}\label{quantil-0.50-normalidade-e-piloto-automuxe1tico}
+\subsection{Interpretação
+Econômica}\label{interpretauxe7uxe3o-econuxf4mica}
 
-Na mediana, as respostas se moderam substancialmente:
+O comportamento ativista no quantil 0,25 pode refletir função de perda
+assimétrica ou maior sensibilidade a riscos de instabilidade financeira
+e externa em ambientes de atividade fraca. O padrão observado no quantil
+0,75 é consistente com modelos de preservação de credibilidade, nos
+quais desvios inflacionários tornam-se mais custosos quando a economia
+opera sob pressões inflacionárias persistentes. A estabilidade da
+inércia reforça a ideia de prudência estrutural, mesmo em contextos
+extremos.
 
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Resposta à inflação}: \(\hat{\theta}_3 = 2.214\) (estatística
-  t = 37.950), cerca de 30\% inferior à média do GMM;
-\item
-  \textbf{Resposta ao hiato}: \(\hat{\theta}_4 = 0.891\) (estatística t
-  = 65.734), próxima à média;
-\item
-  \textbf{Resposta ao câmbio}: \(\hat{\theta}_5 = 0.175\) (estatística t
-  = 10.736), ligeiramente acima da média.
-\end{itemize}
-
-Esse padrão caracteriza um comportamento de ``piloto automático'': em
-cenários de normalidade macroeconômica, quando a inflação está próxima
-da meta, a atividade está próxima do potencial, e não há desalinhamentos
-cambiais pronunciados, o BCB conduz a política monetária de forma mais
-previsível e moderada, seguindo uma regra relativamente linear.
-
-\subsubsection{Quantil 0.75: ``Falcão
-Assimétrico''}\label{quantil-0.75-falcuxe3o-assimuxe9trico}
-
-No quantil 0.75, correspondente a cenários de aperto monetário (juros
-altos, pressões inflacionárias), o BCB exibe um comportamento
-qualitativamente distinto:
-
-\begin{itemize}
-\item
-  \textbf{Resposta à inflação}: \(\hat{\theta}_3 = 3.844\) (estatística
-  t = 7.664), próxima à média mas estatisticamente muito precisa. A
-  resposta continua forte, reafirmando o compromisso hawkish mesmo
-  quando os juros já estão elevados;
-\item
-  \textbf{Resposta ao hiato}: \(\hat{\theta}_4 = 0.431\) (estatística t
-  = 3.001), similar à média e \textbf{não estatisticamente significante}
-  a 5\%. Esse resultado é crucial: em cenários de aperto, quando a
-  preocupação central é conter pressões inflacionárias, as flutuações do
-  hiato do produto deixam de influenciar significativamente as decisões
-  do Copom. O mandato dual cede lugar a um foco quase exclusivo na
-  estabilidade de preços;
-\item
-  \textbf{Resposta ao câmbio}: \(\hat{\theta}_5 = 0.046\) (estatística t
-  = 0.445), não-significante. Similarmente ao hiato, o câmbio perde
-  relevância estatística no quantil 0.75. A interpretação é que, em
-  contextos de combate ativo à inflação, o BCB tolera maior volatilidade
-  cambial, confiando que juros suficientemente altos conterão tanto a
-  demanda agregada quanto as pressões de pass-through.
-\end{itemize}
-
-Esse conjunto de resultados configura o que denominamos \textbf{``falcão
-assimétrico''}: o BCB é hawkish em todos os cenários, mas em momentos de
-aperto monetário, essa postura se torna extremamente focada e
-unidimensional, priorizando de forma quase exclusiva o controle
-inflacionário.
-
-\subsubsection{Inércia: Estabilidade
-Estrutural}\label{inuxe9rcia-estabilidade-estrutural}
-
-Um achado adicional importante é a \textbf{estabilidade da inércia}
-(\(\theta_1 + \theta_2\)) ao longo dos quantis. Os coeficientes variam
-entre 0.942 (mediana) e 0.972 (quantil 0.25), permanecendo sempre
-próximos a 0.95 e altamente significantes. Isso indica que o gradualismo
-é uma característica estrutural da política monetária brasileira, não se
-alterando entre regimes econômicos. Independentemente do estado da
-economia, o BCB ajusta a Selic de forma muito suave, evitando movimentos
-bruscos.
-
-\subsection{Interpretação Econômica e
-Mecanismos}\label{interpretauxe7uxe3o-econuxf4mica-e-mecanismos}
-
-Os resultados admitem interpretação econômica coerente com modelos
-teóricos de política monetária sob incerteza e com a literatura sobre
-assimetrias em bancos centrais de economias emergentes.
-
-O \textbf{ativismo no quantil 0.25} (cenários recessivos) pode refletir
-uma função de perda assimétrica do BCB, na qual desvios negativos do
-hiato (recessões) geram custos desproporcionalmente altos --- seja em
-termos de bem-estar social, seja em termos de pressões políticas.
-Alternativamente, o resultado pode capturar um viés de precaução: em
-ambientes de fragilidade econômica, o BCB antecipa que choques
-adicionais poderiam ter efeitos não-lineares sobre expectativas e
-mercados financeiros, justificando maior reatividade. A resposta intensa
-ao câmbio nesse quantil também é consistente com \emph{fear of floating}
-amplificado em contextos de vulnerabilidade externa.
-
-O \textbf{comportamento de ``falcão assimétrico'' no quantil 0.75} é
-consistente com modelos de construção e preservação de credibilidade. Em
-cenários de alta inflação ou juros elevados --- sinalizando que o BCB já
-está em modo de combate ativo --- desvios adicionais da meta
-inflacionária ameaçam a ancoragem das expectativas. Nesse contexto, o
-custo marginal de perder credibilidade é elevado, justificando uma
-resposta extremamente forte à inflação. Por outro lado, flutuações do
-hiato e do câmbio tornam-se menos relevantes: o hiato porque a
-prioridade é conter a demanda agregada independentemente de sua posição
-cíclica; o câmbio porque a taxa de juros já está suficientemente alta
-para atrair capitais e moderar depreciações.
-
-Finalmente, o \textbf{gradualismo estável} ao longo dos quantis reflete
-incerteza sobre parâmetros estruturais da economia (juro neutro, hiato
-potencial, elasticidades) e custos de ajustamento de políticas. Mesmo em
-cenários extremos, o BCB evita movimentos bruscos, preferindo sequências
-longas de ajustes pequenos.
-
-\subsection{Robustez e Limitações}\label{robustez-e-limitauxe7uxf5es}
-
-Três considerações sobre robustez merecem destaque. \textbf{Primeiro}, a
-validade dos instrumentos foi confirmada pelo Teste J de Hansen em todas
-as especificações, garantindo que as estimativas QGMM não sofrem de viés
-de endogeneidade. \textbf{Segundo}, a consistência qualitativa dos
-resultados entre RQ e QGMM --- apesar da diferença metodológica ---
-reforça a robustez das não-linearidades identificadas.
-\textbf{Terceiro}, a estacionariedade das séries em gap foi verificada
-via testes ERS DF-GLS, validando a estratégia de especificação.
-
-Não obstante, algumas limitações devem ser reconhecidas. A amostra,
-embora longa para padrões brasileiros, é relativamente curta para
-análise econométrica de séries temporais, limitando o poder dos testes
-estatísticos nos quantis extremos (como refletido pelas estatísticas t
-mais baixas no quantil 0.75). A presença de quebra estrutural em 2017
-sugere que os parâmetros podem não ser perfeitamente estáveis ao longo
-do período amostral, embora a natureza da quebra --- uma transição
-gradual de regime --- seja menos problemática do que uma mudança
-abrupta. Adicionalmente, a escolha de instrumentos, embora validada
-pelos testes, sempre envolve algum grau de arbitrariedade; defasagens
-alternativas ou instrumentos externos (e.g., variáveis globais) poderiam
-ser explorados em análises futuras.
+Os resultados são robustos à validação dos instrumentos, Teste J, à
+comparação entre RQ e QGMM e à estacionariedade das séries em gap.
+Limitações incluem o tamanho amostral relativamente reduzido para
+análise quantílica, menor precisão estatística nos quantis extremos e
+possível variação paramétrica associada à transição para o regime de
+juros mais baixos após 2017.
 
 \section{Conclusão}\label{conclusuxe3o}
 
-{[}A SER DESENVOLVIDA POSTERIORMENTE{]}
+Este artigo investigou não-linearidades na função de reação do Banco
+Central do Brasil aplicando o QGMM a uma regra de Taylor estendida.
+Utilizando dados de 2006 a 2025, três resultados principais emergem.
+
+Primeiro, foi possível confirmar os consensos da literatura: forte
+adesão ao Princípio de Taylor, resposta média à inflação acima de 3;
+inércia elevada, cerca de 0,95; e sensibilidade ao hiato e ao câmbio nas
+especificações mais completas. A validade dos instrumentos, confirmada
+pelo Teste J, reforça a consistência das estimativas e a caracterização
+do BCB como um banco central \emph{hawkish} e gradualista.
+
+Segundo,a função de reação é estado-dependente. No quantil 0,25, o BCB
+exibe seu comportamento mais reativo: resposta à inflação de 4,546, ao
+hiato de 2,019 e ao câmbio de 0,420. Esse padrão sugere que, em
+ambientes recessivos e de juros baixos, a autoridade monetária atua com
+maior intensidade, combinando preocupação com a atividade,
+vulnerabilidade externa e preservação da ancoragem inflacionária.
+Trata-se de um regime de ativismo mais amplo, no qual múltiplos
+fundamentos entram de forma decisiva na condução da Selic.
+
+Terceiro, no quantil 0,75 observou-se um comportamento denominado
+``falcão assimétrico''. A resposta à inflação permanece forte (3,844),
+enquanto hiato e câmbio deixam de ser significativos. Em cenários de
+aperto e pressões inflacionárias, o BCB passa a operar de forma
+unidimensional, priorizando quase exclusivamente a estabilidade de
+preços. A sensibilidade reduzida ao ciclo e ao câmbio é consistente com
+modelos de preservação de credibilidade em economias com memória
+inflacionária elevada.
+
+Na mediana, o BCB adota comportamento mais linear, com coeficientes
+próximos aos da resposta média. Um resultado relevante é que o
+gradualismo permanece praticamente inalterado ao longo dos quantis,
+sugerindo que a inércia da política monetária é estrutural, e não
+contingente ao regime macroeconômico.
+
+Esses achados têm implicações teóricas e práticas. Do ponto de vista
+teórico, mostram que regras lineares de Taylor são insuficientes para
+descrever o comportamento do BCB, especialmente em regimes extremos. A
+evidência de ativismo em recessões e priorização rígida da inflação em
+períodos de aperto indica uma função de perda assimétrica, combinando
+preocupações com atividade, riscos de pass-through e credibilidade. Para
+agentes de mercado, a interpretação é que a trajetória esperada da Selic
+depende fortemente do estado da economia: em contextos recessivos, a
+normalização tende a ser mais rápida; em ambientes inflacionários, a
+política torna-se mais intensa e menos sensível a outras variáveis.
+
+Algumas limitações devem ser reconhecidas. A amostra, embora extensa
+para padrões brasileiros, reduz a precisão estatística nos quantis
+extremos. A quebra estrutural em 2017 sugere que os parâmetros podem não
+ser completamente estáveis. Extensões naturais incluem modelagem
+explícita de regimes, consideração de múltiplas quebras ou inclusão de
+instrumentos externos e variáveis financeiras adicionais. Comparações
+internacionais com outros bancos centrais emergentes usando QGMM também
+poderiam reforçar a generalidade dos padrões observados.
+
+Ainda assim, este artigo avança a literatura em três dimensões:
+demonstra a viabilidade da aplicação do QGMM a regras de Taylor;
+quantifica as assimetrias da função de reação do BCB com precisão
+inédita; e oferece evidência robusta de comportamento estado-dependente.
+Em síntese, o BCB não segue uma Regra de Taylor linear, mas uma regra
+condicionada ao regime macroeconômico, alternando entre forte ativismo e
+postura mais previsível, sempre preservando um elevado grau de
+gradualismo. Compreender essas não-linearidades é fundamental para
+avaliar a eficácia da política monetária e antecipar sua trajetória
+futura.
+
+\newpage{}
+
+\section*{\texorpdfstring{\centering Referências}{Referências}}\label{referuxeancias}
+\addcontentsline{toc}{section}{\centering Referências}
+
+\phantomsection\label{refs}
+\begin{CSLReferences}{1}{0}
+\bibitem[\citeproctext]{ref-barcellos2014}
+Barcellos, Bruno C., e Marcelo Perli De Mello. 2014. {``A non-linear
+Taylor rule for Brazil: a Smooth Transition Regression approach''}.
+\emph{Brazilian Review of Econometrics} 34 (1): 85--107.
+
+\bibitem[\citeproctext]{ref-calvo2002}
+Calvo, Guillermo A., e Carmen M. Reinhart. 2002. {``Fear of floating''}.
+\emph{The Quarterly Journal of Economics} 117 (2): 379--408.
+
+\bibitem[\citeproctext]{ref-carvalho2006}
+Carvalho, Fabrı́cio de Azevedo, e Maurı́cio S. Bugarin. 2006. {``Inflation
+expectations in Latin America: the role of inertia and of the exchange
+rate pass-through''}. \emph{Economía (LACEA)} 6 (2): 101--38.
+
+\bibitem[\citeproctext]{ref-clarida2000}
+Clarida, Richard, Jordi Galı́, e Mark Gertler. 2000. {``Monetary policy
+rules and macroeconomic stability: evidence and some theory''}.
+\emph{The Quarterly Journal of Economics} 115 (1): 147--80.
+
+\bibitem[\citeproctext]{ref-firpo2022}
+Firpo, Sergio, Antonio F. Galvao, Cristine Pinto, Alexandre Poirier, e
+Graciela Sanroman. 2022. {``GMM quantile regression''}. \emph{Journal of
+Econometrics} 230 (2): 432--52.
+
+\bibitem[\citeproctext]{ref-fraga2003}
+Fraga, Arminio, Ilan Goldfajn, e André Minella. 2003. {``Inflation
+targeting in emerging market economies''}. \emph{NBER Macroeconomics
+Annual} 18: 365--400.
+
+\bibitem[\citeproctext]{ref-gali2015}
+Galı́, Jordi. 2015. \emph{Monetary policy, inflation, and the business
+cycle: an introduction to the new Keynesian framework and its
+applications}. 2nd ed. Princeton University Press.
+
+\bibitem[\citeproctext]{ref-galvao2011}
+Galvao, Antonio F. 2011. {``Quantile regression for dynamic panel data
+with fixed effects''}. \emph{Journal of Econometrics} 164 (1): 142--57.
+
+\bibitem[\citeproctext]{ref-holland2006}
+Holland, Márcio. 2006. {``Inflation targeting in Brazil: a Taylor rule
+with a financial conditions index''}. \emph{Brazilian Review of
+Econometrics} 26 (1): 65--88.
+
+\bibitem[\citeproctext]{ref-koenker1978}
+Koenker, Roger, e Gilbert Bassett Jr. 1978. {``Regression quantiles''}.
+\emph{Econometrica} 46 (1): 33--50.
+
+\bibitem[\citeproctext]{ref-koenker2001}
+Koenker, Roger, e Kevin F. Hallock. 2001. {``Quantile regression''}.
+\emph{Journal of Economic Perspectives} 15 (4): 143--56.
+
+\bibitem[\citeproctext]{ref-luporini2015}
+Luporini, Viviane. 2015. {``The monetary policy of the Central Bank of
+Brazil''}. \emph{Brazilian Political Science Review} 9 (1): 72--91.
+
+\bibitem[\citeproctext]{ref-minella2003}
+Minella, André, Paulo Springer de Freitas, Ilan Goldfajn, e Marcelo
+Kfoury Muinhos. 2003. {``Inflation targeting in Brazil: constructing
+credibility under exchange rate volatility''}. \emph{Journal of
+International Money and Finance} 22 (7): 1015--40.
+
+\bibitem[\citeproctext]{ref-modenesi2008}
+Modenesi, André de Melo, e Rui Lyrio Modenesi. 2008. {``Convenção e
+rigidez na pol{ı́}tica monet{á}ria: uma estimativa da fun{ç}{ã}o de
+rea{ç}{ã}o do BCB (2000-2007)''}. \emph{IPEA Discussion Paper}, nº 1351.
+
+\bibitem[\citeproctext]{ref-mohanty2014}
+Mohanty, Madhusudan S. 2014. {``The transmission of unconventional
+monetary policy to the emerging markets''}. \emph{BIS Papers} 78: 1--24.
+
+\bibitem[\citeproctext]{ref-salgado2005}
+Salgado, Marcelo JS, Márcio GP Garcia, e Marcelo C. Medeiros. 2005.
+{``Monetary policy during Brazil's Real Plan: estimating the Central
+Bank's reaction function''}. \emph{Revista Brasileira de Economia} 59
+(1): 61--79.
+
+\bibitem[\citeproctext]{ref-taylor1993}
+Taylor, John B. 1993. {``Discretion versus policy rules in practice''}.
+\emph{Carnegie-Rochester Conference Series on Public Policy} 39:
+195--214.
+
+\bibitem[\citeproctext]{ref-taylor1999}
+---------. 1999. {``A historical analysis of monetary policy rules''}.
+\emph{Monetary policy rules}, 319--48.
+
+\bibitem[\citeproctext]{ref-woodford2001}
+Woodford, Michael. 2001. {``The Taylor rule and optimal monetary
+policy''}. \emph{American Economic Review} 91 (2): 232--37.
+
+\end{CSLReferences}
 
 
 

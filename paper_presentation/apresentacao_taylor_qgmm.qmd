@@ -511,7 +511,7 @@ Não há um "evento único", mas sim, provavelmente, uma mudança de regime:
 - **Hiato**: não-significante na mediana e P75;
 - **Câmbio**: $*$, $*$, não-significante (relevante em P25 e P50).
 
-## Regressão Quantílica - Modelo 2
+## Regressão Quantílica - Modelo 3
 
 **Padrão identificado**:
 
@@ -645,3 +645,72 @@ Não há um "evento único", mas sim, provavelmente, uma mudança de regime:
 - Explorar outras fontes de não-linearidade (limites de confiança, mudança de diretoria);
 - Testar quebras estruturais múltiplas (Bai-Perron);
 - Comparar com outros BCs emergentes.
+
+
+
+```{r}
+#| message: false
+#| warning: false
+#| echo: false
+#| fig-align: center
+#| fig-height: 5
+
+library(tidyverse)
+library(ggplot2)
+library(tidyr)
+library(patchwork)
+
+dados_reg_adj <- readxl::read_excel("../data/dados_reg_adj.xlsx")
+
+plot_selic_inf <- dados_reg_adj %>%
+  dplyr::select(date_ref, `Selic Meta` = selic, `Expectativa IPCA (12m)` = ipca_exp_12m, `Meta IPCA` = meta_ipca) %>%
+  pivot_longer(-date_ref, names_to = "Variavel", values_to = "Valor") %>%
+  ggplot(aes(x = as.Date(paste0(date_ref, "-01")), y = Valor, color = Variavel, linetype = Variavel)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c("Selic Meta" = "black", "Expectativa IPCA (12m)" = "firebrick", "Meta IPCA" = "steelblue")) +
+  scale_linetype_manual(values = c("Selic Meta" = "solid", "Expectativa IPCA (12m)" = "dashed", "Meta IPCA" = "dotted")) +
+  labs(title = "Política Monetária e Inflação", x = "", y = "Taxa (%)", color = "", linetype = "") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "top",
+        text = element_text(family = "serif"),
+        plot.title = element_text(face = "bold", size = 16),
+        axis.title = element_text(size = 12),
+        axis.text = element_text(size = 12),
+        legend.text = element_text(size = 12))
+
+plot_hiato <- ggplot(dados_reg_adj, aes(x = as.Date(paste0(date_ref, "-01")))) +
+  geom_line(aes(y = hiato_ex_agro, color = "Hiato do Produto"), linewidth = 1) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "black") +
+  scale_color_manual(values = c("Hiato do Produto" = "forestgreen")) +
+  labs(title = "Hiato do Produto (IBC-Br ex-agro)", x = "", y = "Desvio % da Tendência", color = "") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none",
+        text = element_text(family = "serif"),
+        plot.title = element_text(face = "bold", size = 16),
+        axis.title = element_text(size = 12),
+        axis.text = element_text(size = 12))
+
+plot_cambio <- dados_reg_adj %>%
+  mutate(usdbrl_trend_exp = exp(usdbrl_trend)) %>% # Converte a tendência de log para nível
+  dplyr::select(date_ref, `Câmbio (R$/US$)` = usdbrl, `Tendência (Filtro HP)` = usdbrl_trend_exp) %>%
+  pivot_longer(-date_ref, names_to = "Variavel", values_to = "Valor") %>%
+  ggplot(aes(x = as.Date(paste0(date_ref, "-01")), y = Valor, color = Variavel)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c("Câmbio (R$/US$)" = "darkorchid", "Tendência (Filtro HP)" = "orange")) +
+  labs(title = "Taxa de Câmbio e sua Tendência de Longo Prazo", x = "", y = "R$ / US$", color = "") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "top",
+        text = element_text(family = "serif"),
+        plot.title = element_text(face = "bold", size = 16),
+        axis.title = element_text(size = 12),
+        axis.text = element_text(size = 12),
+        legend.text = element_text(size = 12))
+
+final_plot <- (plot_selic_inf / (plot_hiato + plot_cambio))+
+  plot_annotation(
+    caption = 'Fonte: Elaboração própria.'
+  )
+
+final_plot
+
+```
