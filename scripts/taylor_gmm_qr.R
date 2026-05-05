@@ -1,4 +1,4 @@
-## packages
+## packages and functions -------------------------------------------------
 pacman::p_load(
   tidyverse,
   lubridate,
@@ -11,6 +11,8 @@ pacman::p_load(
   gmm,
   ivreg
 )
+
+source("scripts/gmm_qr_functions.R")
 ################################################################################
 
 # data -------------------------------------------------------------------
@@ -189,7 +191,7 @@ selic4 <- rbcb::get_series(
 selic5 <- rbcb::get_series(
   code = c("selic" = 432),
   start_date = "2021-01-01",
-  end_date = "2025-08-29"
+  end_date = "2025-12-31"
 ) |>
   mutate(
     date_ref = format(date, "%Y-%m")
@@ -240,7 +242,7 @@ usd2 <- get_series(
 usd3 <- get_series(
   code = c("usdbrl" = 1),
   start_date = "2021-01-01",
-  end_date = "2025-08-30"
+  end_date = "2025-12-31"
 )
 
 ## exchange_rate_monthly_variation_and_gap
@@ -317,8 +319,13 @@ dados_reg_adj <- dados_reg |>
     )
   ) |>
   drop_na()
-################################################################################
 
+writexl::write_xlsx(dados_reg_adj, "data/dados_reg_att2.xlsx")
+
+dados_reg_adj <- readxl::read_xlsx("data/dados_reg_att_20260421.xlsx")
+dados_reg_adj <- dados_reg_adj[1:236,]
+################################################################################
+  
 # ols_models -------------------------------------------------------------
 ## ols_model1_response_to_inflation_gap
 ols_model1 <- lm(
@@ -405,6 +412,7 @@ shapiro.test(residuals(ols_model3))
 coeftest(ols_model3, vcov = NeweyWest(ols_model3))
 ################################################################################
 
+###
 # qr_models --------------------------------------------------------------
 ## qr_model1_response_to_inflation_gap
 qr_model1 <- rq(
@@ -413,7 +421,7 @@ qr_model1 <- rq(
   tau = c(.25, .5, .75)
 )
 summary(qr_model1)
-summary(qr_model1, se = "boot", R = 2000, bsmethod = "xy")
+# summary(qr_model1, se = "boot", R = 2000, bsmethod = "xy")
 
 coefs_qr1 <- coef(qr_model1)
 theta1_qr1_25 <- coefs_qr1[2, 1]
@@ -447,7 +455,7 @@ qr_model2 <- rq(
   tau = c(.25, .50, .75)
 )
 summary(qr_model2)
-summary(qr_model2, se = "boot", R = 2000, bsmethod = "xy")
+# summary(qr_model2, se = "boot", R = 2000, bsmethod = "xy")
 
 coefs_qr2 <- coef(qr_model2)
 theta1_qr2_25 <- coefs_qr2[2, 1]
@@ -493,8 +501,8 @@ qr_model3 <- rq(
   data = dados_reg_adj,
   tau = c(.25, .50, .75)
 )
-summary(qr_model3)
-summary(qr_model3, se = "boot", R = 2000, bsmethod = "xy")
+# summary(qr_model3)
+# summary(qr_model3, se = "boot", R = 2000, bsmethod = "xy")
 
 coefs_qr3 <- coef(qr_model3)
 theta1_qr3_25 <- coefs_qr3[2, 1]
@@ -716,7 +724,8 @@ gmm_qr_m250 <- gmm_qr(
   formula_m2,
   instruments_m2,
   data = dados_reg_adj,
-  tau = .5
+  tau = .5,
+  max_iter_optim = 10000
 )
 gmm_qr_m275 <- gmm_qr(
   formula_m2,

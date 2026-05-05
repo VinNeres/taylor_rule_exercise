@@ -227,14 +227,13 @@ bootstrap_structural <- function(formula, instruments = NULL, data, taus, R = 10
 
 # Definir fórmulas e instrumentos
 formula_m1 <- juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap
-instruments_m1 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag2 + inf_gap_lag3
+instruments_m1 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2
 
 formula_m2 <- juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1
-instruments_m2 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag2 + inf_gap_lag3 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3
+instruments_m2 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3
 
 formula_m3 <- juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1 + usdbrl_gap_lag5
-instruments_m3 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag2 + inf_gap_lag3 + 
-                     hiato_ex_agro_lag2 + hiato_ex_agro_lag3 + usdbrl_gap_lag6 + usdbrl_gap_lag7
+instruments_m3 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3 + usdbrl_gap_lag6 + usdbrl_gap_lag7
 
 # Quantis de interesse
 taus <- c(0.25, 0.50, 0.75)
