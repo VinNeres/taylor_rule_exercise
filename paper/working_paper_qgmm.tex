@@ -236,15 +236,16 @@ Uma Análise via GMM Quantílico}
 \maketitle
 \begin{abstract}
 Este artigo investiga não-linearidades na função de reação do Banco
-Central do Brasil através do GMM Quantílico, estimando uma Regra de
-Taylor estendida com dados mensais de 2006 a 2025. Os resultados revelam
-padrões de ``ativismo nos extremos'': em cenários recessivos, o BCB
-exibe forte aversão a quedas da atividade, com resposta ao hiato cinco
-vezes superior à média; em cenários de aperto, adota postura de ``falcão
-assimétrico'', priorizando exclusivamente o controle inflacionário. A
-inércia permanece elevada em todos os regimes, confirmando o gradualismo
-estrutural. Esses achados demonstram que a política monetária brasileira
-é estado-dependente, contrariando modelos lineares convencionais.
+Central do Brasil via GMM Quantílico, estimando uma Regra de Taylor
+estendida com dados mensais de 2006 a 2025. Os resultados revelam
+ativismo assimétrico: em regimes de afrouxamento, o BCB reage
+simultaneamente à inflação, ao hiato e ao câmbio; em regimes de aperto,
+adota postura de falcão assimétrico, priorizando exclusivamente o
+controle inflacionário. No regime de normalidade, a forte persistência
+autorregressiva domina a identificação dos parâmetros de resposta,
+evidência de gradualismo estrutural estado-dependente. Esses achados
+contradizem modelos lineares convencionais e têm implicações diretas
+para a previsibilidade da política monetária.
 \end{abstract}
 
 
@@ -589,34 +590,6 @@ estacionárias. A Selic em nível rejeita raiz unitária a 10\%, mas não a
 em termos de desvios \((i_t - i_t^{LR})\), construída a partir de
 componentes estacionários.
 
-\begin{longtable}[]{@{}lrrrl@{}}
-
-\caption{\label{tbl-ers}Elliott-Rothenberg-Stock (ERS-DF-GLS). H0: série
-possui raiz unitária.}
-
-\tabularnewline
-
-\caption{Testes de Estacionariedade. H0: A série possui raiz
-unitária.}\tabularnewline
-\toprule\noalign{}
-Variável & Estatística & VC (1\%) & VC (5\%) & Conclusão \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-Variável & Estatística & VC (1\%) & VC (5\%) & Conclusão \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Juros (Selic) & -2.737 & -3.48 & -2.89 & Rejeita H0 * \\
-Log Atividade & -1.383 & -3.48 & -2.89 & Não Rejeita H0 \\
-Log Câmbio & -1.573 & -3.48 & -2.89 & Não Rejeita H0 \\
-Gap de Inflação & -2.058 & -2.57 & -1.94 & Rejeita H0 ** \\
-Hiato do Produto & -4.279 & -2.57 & -1.94 & Rejeita H0 *** \\
-Gap do Câmbio & -3.757 & -2.57 & -1.94 & Rejeita H0 *** \\
-
-\end{longtable}
-
 O teste de Chow aplicado à Selic identifica uma quebra estrutural em
 junho de 2017. A data coincide com o final de um ciclo de afrouxamento
 que levou a Selic a 7\% a.a., o mínimo histórico até então. Embora não
@@ -625,62 +598,98 @@ regime, de juros estruturalmente altos (2006--2015) para patamares mais
 baixos (2017--2019). Essa evidência reforça a hipótese de
 não-linearidade na função de reação, motivando o uso do QGMM.
 
-\begin{table}[!h]
-\centering
-\begin{threeparttable}
-\caption{\label{tab:unnamed-chunk-1}Medianas das Condições Macroeconômicas por Regime Monetário}
-\centering
-\begin{tabular}[t]{l|c|c|c|c|c}
-\hline
-Regime & Obs. & Selic (\% a.a.) & Gap de Inflação & Hiato do Produto & Gap Cambial\\
-\hline
-Afrouxamento ($\tau \leq 0{,}25$) & 59 & 6.50 & -0.16 & 0.48 & -0.08\\
-Normalidade ($0{,}25 < \tau < 0{,}75$) & 118 & 11.00 & 0.62 & 1.02 & -5.60\\
-Aperto ($\tau \geq 0{,}75$) & 59 & 13.75 & 1.55 & -0.38 & 1.57\\
-\hline
-\hline
-\end{tabular}
-\begin{tablenotes}
-\small
-\item [a] Regimes definidos pelos quantis 0,25 e 0,75 do desvio da Selic em relação à âncora de longo prazo ($i_t - i_t^{LR}$).
-\item [b] Selic reportada em nível (desvio + âncora de longo prazo). Demais variáveis em desvio.
-\item [c] Fonte: cálculos do autor.
-\end{tablenotes}
-\end{threeparttable}
-\end{table}
+\begin{table}
+
+\caption{\label{tbl-ers}Elliott-Rothenberg-Stock (ERS-DF-GLS). H0: série
+possui raiz unitária.}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{tabular}{lcccc}
+\toprule
+Variável & Estatística & VC (1\%) & VC (5\%) & Conclusão\\
+\midrule
+Juros (Selic) & -2.737 & -3.48 & -2.89 & Rejeita H0 *\\
+Log Atividade & -1.383 & -3.48 & -2.89 & Não Rejeita H0\\
+Log Câmbio & -1.573 & -3.48 & -2.89 & Não Rejeita H0\\
+Gap de Inflação & -2.058 & -2.57 & -1.94 & Rejeita H0 **\\
+Hiato do Produto & -4.279 & -2.57 & -1.94 & Rejeita H0 ***\\
+Gap do Câmbio & -3.757 & -2.57 & -1.94 & Rejeita H0 ***\\
+\bottomrule
+\end{tabular}}
+\endgroup{}
+
+}
+
+\end{table}%
 
 A Tabela 2 complementa a análise ao descrever as condições
 macroeconômicas medianas associadas a cada regime monetário, definidos
 pelos quantis 0,25 e 0,75 do desvio da Selic em relação à âncora de
 longo prazo. Os contrastes são economicamente coerentes com o período
-amostral (2006--2025) e ajudam a ancorar a interpretação dos resultados
+amostral (2006-2025) e ajudam a ancorar a interpretação dos resultados
 quantílicos apresentados na Seção 5.
 
-O regime de \textbf{afrouxamento} (\(\tau \leq 0{,}25\)) corresponde a
-episódios em que a Selic operou abaixo da âncora de longo prazo, com
-hiato do produto negativo e gap de inflação próximo de zero ou negativo.
-Esse perfil é consistente com os ciclos de corte de juros de 2009--2010
-(pós-crise financeira global), 2011--2013 (expansão fiscal e queda dos
-juros sob Tombini) e 2017--2019 (recuperação lenta após a recessão de
-2015--2016). Nesses períodos, a Selic esteve frequentemente abaixo do
+\begin{table}
+
+\caption{\label{tbl-descritiva-regimes}Estatísticas das Condições
+Macroeconômicas por Regime Monetário}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{threeparttable}
+\begin{tabular}{lccccc}
+\toprule
+Regime & Obs. & Selic (\% a.a.) & Gap de Inflação & Hiato do Produto & Gap Cambial\\
+\midrule
+Afrouxamento ($\tau \leq 0{,}25$) & 59 & 6.50 & -0.16 & 0.48 & -0.08\\
+Normalidade ($0{,}25 < \tau < 0{,}75$) & 118 & 11.00 & 0.62 & 1.02 & -5.60\\
+Aperto ($\tau \geq 0{,}75$) & 59 & 13.75 & 1.55 & -0.38 & 1.57\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item \textit{Nota:} 
+\item Regimes definidos pelos quantis 0,25 e 0,75 do desvio da Selic em relação à âncora de longo prazo ($i_t - i_t^{LR}$).
+\item Selic reportada em nível (desvio + âncora de longo prazo). Demais variáveis em desvio.
+\item Fonte: cálculos do autor.
+\end{tablenotes}
+\end{threeparttable}}
+\endgroup{}
+
+}
+
+\end{table}%
+
+O regime de afrouxamento (\(\tau \leq 0{,}25\)) corresponde a episódios
+em que a Selic operou abaixo da âncora de longo prazo, com hiato do
+produto negativo e gap de inflação próximo de zero ou negativo. Esse
+perfil é consistente com os ciclos de corte de juros de 2009-2010
+(pós-crise financeira global), 2011-2013 (expansão fiscal e queda dos
+juros sob Tombini) e 2017-2019 (recuperação lenta após a recessão de
+2015-2016). Nesses períodos, a Selic esteve frequentemente abaixo do
 nível neutro estimado pelo BCB, e a atividade econômica era o principal
 ponto de atenção do Copom.
 
-O regime de \textbf{normalidade} (\(0{,}25 < \tau < 0{,}75\)) captura a
-maioria das reuniões do Copom, com Selic próxima à âncora, hiato
-modestamente negativo e inflação próxima da meta. É nesse regime que a
-política monetária opera de forma mais inercial, com ajustes graduais e
-ausência de choques expressivos.
+O regime de normalidade (\(0{,}25 < \tau < 0{,}75\)) captura a maioria
+das reuniões do Copom, com Selic próxima à âncora, hiato modestamente
+negativo e inflação próxima da meta. É nesse regime que a política
+monetária opera de forma mais inercial, com ajustes graduais e ausência
+de choques expressivos.
 
-O regime de \textbf{aperto} (\(\tau \geq 0{,}75\)) caracteriza episódios
-em que a Selic foi elevada substancialmente acima da âncora de longo
-prazo, com gap de inflação positivo e câmbio depreciado. Os principais
-episódios enquadrados aqui são 2015--2016 (crise fiscal e inflação
-persistente acima da meta), 2021--2023 (ciclo de alta pós-pandemia, com
-inflação de 12\% ao pico) e o início do ciclo de 2024--2025. Em todos
-esses casos, o BCB comunicou explicitamente a prioridade de convergência
-da inflação à meta, em detrimento de considerações de curto prazo sobre
-atividade.
+O regime de aperto (\(\tau \geq 0{,}75\)) caracteriza episódios em que a
+Selic foi elevada substancialmente acima da âncora de longo prazo, com
+gap de inflação positivo e câmbio depreciado. Os principais episódios
+enquadrados aqui são 2015-2016 (crise fiscal e inflação persistente
+acima da meta), 2021-2023 (ciclo de alta pós-pandemia, com inflação de
+12\% ao pico) e o início do ciclo de 2024-2025. Em todos esses casos, o
+BCB comunicou explicitamente a prioridade de convergência da inflação à
+meta, em detrimento de considerações de curto prazo sobre atividade.
 
 Esses contrastes entre regimes fornecem o contexto econômico necessário
 para interpretar a heterogeneidade dos parâmetros estruturais estimados
@@ -688,48 +697,101 @@ na próxima seção.
 
 \section{Resultados}\label{resultados}
 
-A Tabela 2 apresenta a estatística J de Hansen para todas as
+A Tabela 3 apresenta a estatística J de Hansen para todas as
 especificações GMM e QGMM. Em nenhum caso rejeitamos a exogeneidade dos
 instrumentos a 5\%, validando a estratégia de identificação. O menor
 p-valor (0,090, no QGMM M3 para o quantil 0,50) permanece acima do
 limiar convencional.
 
-\begin{table}[!h]
-\centering
+\begin{table}
+
+\caption{\label{tbl-hansen}Teste J de Hansen para Validade dos
+Instrumentos}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
 \begin{threeparttable}
-\caption{\label{tab:unnamed-chunk-2}Teste J de Hansen para Validade dos Instrumentos}
-\centering
-\begin{tabular}[t]{l|c|c|c}
-\hline
-Modelo & J-Statistic & DF & P-Value\\
-\hline
+\begin{tabular}{lccc}
+\toprule
+Modelo & Estatística J & GL & P-Valor\\
+\midrule
 GMM M1 & 1.301 & 1 & 0.254\\
 GMM M2 & 1.708 & 2 & 0.426\\
 GMM M3 & 5.380 & 3 & 0.146\\
+\addlinespace\\
 QGMM M1 (P25) & 0.099 & 1 & 0.754\\
 QGMM M1 (P50) & 0.019 & 1 & 0.890\\
 QGMM M1 (P75) & 0.163 & 1 & 0.687\\
+\addlinespace
 QGMM M2 (P25) & 0.432 & 2 & 0.806\\
 QGMM M2 (P50) & 0.353 & 2 & 0.838\\
 QGMM M2 (P75) & 0.632 & 2 & 0.729\\
+\addlinespace
 QGMM M3 (P25) & 1.857 & 3 & 0.603\\
 QGMM M3 (P50) & 6.504 & 3 & 0.090\\
 QGMM M3 (P75) & 0.793 & 3 & 0.851\\
-\hline
-\hline
+\bottomrule
 \end{tabular}
 \begin{tablenotes}
-\small
-\item [a] Nota: H0 = todos os instrumentos são exógenos.
-\item [b] Fonte: cálculos do autor.
+\item \textit{Nota:} 
+\item H0: Instrumentos são exógenos (não correlacionados com o erro).
+\item GL: Graus de Liberdade.
+\item Fonte: cálculos do autor.
 \end{tablenotes}
-\end{threeparttable}
-\end{table}
+\end{threeparttable}}
+\endgroup{}
+
+}
+
+\end{table}%
 
 \subsection{Estimativas da Média
 Condicional}\label{estimativas-da-muxe9dia-condicional}
 
-A Tabela 3 compara estimativas OLS e GMM. Os principais padrões são:
+A Tabela 4 compara estimativas OLS e GMM. Os principais padrões são:
+
+\begin{table}
+
+\caption{\label{tbl-media-condicional}Resultados das Estimações da Média
+Condicional (OLS e GMM)}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{threeparttable}
+\begin{tabular}{lcccccc}
+\toprule
+Parâmetro & OLS M1 & GMM M1 & OLS M2 & GMM M2 & OLS M3 & GMM M3\\
+\midrule
+Inflação ($\theta_{3}$) & 3.559*** & 3.447*** & 3.562*** & 3.453*** & 3.402*** & 3.240***\\
+ & (0.563) & (0.400) & (0.608) & (0.432) & (0.621) & (0.509)\\
+\addlinespace
+Hiato ($\theta_{4}$) & --- & --- & 0.561** & 0.618*** & 0.940** & 1.041***\\
+ &  &  & (0.253) & (0.227) & (0.372) & (0.351)\\
+\addlinespace
+Câmbio ($\theta_{5}$) & --- & --- & --- & --- & 0.151* & 0.165**\\
+ &  &  &  &  & (0.084) & (0.068)\\
+\addlinespace
+Inércia ($\theta_{1}+\theta_{2}$) & 0.939*** & 0.938*** & 0.945*** & 0.944*** & 0.951*** & 0.953***\\
+ & (0.016) & (0.011) & (0.017) & (0.012) & (0.016) & (0.011)\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item * $p<0{,}10$; ** $p<0{,}05$; *** $p<0{,}01$.
+\item Desvios-padrão entre parênteses.
+\item Fonte: cálculos do autor.
+\end{tablenotes}
+\end{threeparttable}}
+\endgroup{}
+
+}
+
+\end{table}%
 
 \begin{enumerate}
 \def\labelenumi{(\roman{enumi})}
@@ -761,40 +823,10 @@ A Tabela 3 compara estimativas OLS e GMM. Os principais padrões são:
   corrigir endogeneidade.
 \end{enumerate}
 
-\begin{table}[!h]
-\centering
-\begin{threeparttable}
-\caption{\label{tab:unnamed-chunk-3}Resultados das Estimações da Média Condicional}
-\centering
-\fontsize{12}{14}\selectfont
-\begin{tabular}[t]{l|c|c|c|c|c|c}
-\hline
-Parâmetro & OLS M1 & GMM M1 & OLS M2 & GMM M2 & OLS M3 & GMM M3\\
-\hline
-Inflação ($\theta_{3}$) & 3.559*** & 3.447*** & 3.562*** & 3.453*** & 3.402*** & 3.240***\\
- & (0.563) & (0.400) & (0.608) & (0.432) & (0.621) & (0.509)\\
-Hiato ($\theta_{4}$) & --- & --- & 0.561** & 0.618*** & 0.940** & 1.041***\\
- &  &  & (0.253) & (0.227) & (0.372) & (0.351)\\
-Câmbio ($\theta_{5}$) & --- & --- & --- & --- & 0.151* & 0.165**\\
- &  &  &  &  & (0.084) & (0.068)\\
-Inércia ($\theta_{1}+\theta_{2}$) & 0.939*** & 0.938*** & 0.945*** & 0.944*** & 0.951*** & 0.953***\\
- & (0.016) & (0.011) & (0.017) & (0.012) & (0.016) & (0.011)\\
-\hline
-\hline
-\end{tabular}
-\begin{tablenotes}
-\small
-\item [a] * p<0.10, ** p<0.05, *** p<0.01
-\item [b] Desvios-padrão entre parênteses.
-\item [c] Fonte: cálculos do autor.
-\end{tablenotes}
-\end{threeparttable}
-\end{table}
-
 \subsection{Regressão Quantílica: Evidências de
 Não-Linearidade}\label{regressuxe3o-quantuxedlica-eviduxeancias-de-nuxe3o-linearidade}
 
-As Tabelas 4a e 4b apresentam os parâmetros estruturais estimados por
+As Tabelas 5 e 6 apresentam os parâmetros estruturais estimados por
 Regressão Quantílica e GMM Quantílico para os três modelos nos quantis
 0,25, 0,50 e 0,75. A referência central da análise é o Modelo 3 via
 QGMM, por ser a especificação mais completa e corrigida por
@@ -802,81 +834,90 @@ endogeneidade. Os resultados dos Modelos 1 e 2 são apresentados para
 documentar a progressão das especificações e confirmar a robustez
 qualitativa dos padrões.
 
-\textbackslash begin\{table\}{[}!h{]} \centering
+\begin{table}
 
-\begin{threeparttable}
-\caption{\label{tab:unnamed-chunk-4}Regressão Quantílica (RQ) - Parâmetros Estruturais}
-\centering
+\caption{\label{tbl-rq}Regressão Quantílica (RQ) - Parâmetros
+Estruturais}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
-\fontsize{11}{13}\selectfont
-\begin{tabular}[t]{l|c|c|c|c|c|c|c|c|c}
-\hline
-\multicolumn{1}{c|}{ } & \multicolumn{3}{c|}{Modelo 1} & \multicolumn{3}{c|}{Modelo 2} & \multicolumn{3}{c}{Modelo 3} \\
-\cline{2-4} \cline{5-7} \cline{8-10}
+\begin{threeparttable}
+\begin{tabular}{lccccccccc}
+\toprule
+\multicolumn{1}{c}{ } & \multicolumn{3}{c}{Modelo 1} & \multicolumn{3}{c}{Modelo 2} & \multicolumn{3}{c}{Modelo 3} \\
+\cmidrule(l{3pt}r{3pt}){2-4} \cmidrule(l{3pt}r{3pt}){5-7} \cmidrule(l{3pt}r{3pt}){8-10}
 Parâmetro & P25 & P50 & P75 & P25 & P50 & P75 & P25 & P50 & P75\\
-\hline
+\midrule
 $\theta_3$ (Inflação) & 4,113*** & 2,725*** & 3,927*** & 3,851*** & 3,067*** & 4,024*** & 4,905** & 1,494 & 3,903***\\
  & (1,087) & (0,883) & (0,974) & (1,223) & (0,995) & (1,100) & (1,957) & (1,041) & (1,246)\\
-\hline
+\addlinespace
 $\theta_4$ (Hiato) & --- & --- & --- & 0,696 & 0,416 & 0,275 & 2,697 & 1,885* & 0,342\\
  &  &  &  & (0,599) & (0,592) & (0,288) & (2,144) & (1,083) & (0,467)\\
-\hline
+\addlinespace
 $\theta_5$ (Câmbio) & --- & --- & --- & --- & --- & --- & 0,512 & 0,333** & 0,040\\
  &  &  &  &  &  &  & (0,366) & (0,165) & (0,095)\\
-\hline
+\addlinespace
 Inércia ($\theta_1+\theta_2$) & 0,952*** & 0,965*** & 0,948*** & 0,955*** & 0,967*** & 0,952*** & 0,974*** & 0,974*** & 0,952***\\
  & (0,016) & (0,012) & (0,016) & (0,017) & (0,014) & (0,016) & (0,015) & (0,011) & (0,019)\\
-\hline
-\hline
+\bottomrule
 \end{tabular}
 \begin{tablenotes}
-\small
-\item [a] * $p<0{,}10$; ** $p<0{,}05$; *** $p<0{,}01$. Erros-padrão delta method entre parênteses.
-\item [b] Matriz de covariância estimada via \textit{sparsity function} (método NID, Koenker & Bassett, 1978).
-\item [c] Parâmetros estruturais recuperados via $\theta_k = \hat{\gamma}_k\,/\,(1 - \hat{\theta}_1 - \hat{\theta}_2)$.
-\item [d] Fonte: cálculos do autor.
+\item * $p<0{,}10$; ** $p<0{,}05$; *** $p<0{,}01$. Erros-padrão delta method entre parênteses.
+\item Vcov via textit{sparsity function} (NID, Koenker e Bassett, 1978).
+\item $theta_k = hat{gamma}_k / (1 - hat{theta}_1 - hat{theta}_2)$.
+\item Fonte: cálculos do autor.
 \end{tablenotes}
-\end{threeparttable}
+\end{threeparttable}}
+\endgroup{}
 
-\} \textbackslash end\{table\}
+}
 
-\textbackslash begin\{table\}{[}!h{]} \centering
+\end{table}%
 
-\begin{threeparttable}
-\caption{\label{tab:unnamed-chunk-5}GMM Quantílico (QGMM) - Parâmetros Estruturais}
-\centering
+\begin{table}
+
+\caption{\label{tbl-qgmm}GMM Quantílico (QGMM) - Parâmetros Estruturais}
+
+\centering{
+
+\centering\begingroup\fontsize{9}{11}\selectfont
+
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
-\fontsize{11}{13}\selectfont
-\begin{tabular}[t]{l|c|c|c|c|c|c|c|c|c}
-\hline
-\multicolumn{1}{c|}{ } & \multicolumn{3}{c|}{Modelo 1} & \multicolumn{3}{c|}{Modelo 2} & \multicolumn{3}{c}{Modelo 3} \\
-\cline{2-4} \cline{5-7} \cline{8-10}
+\begin{threeparttable}
+\begin{tabular}{lccccccccc}
+\toprule
+\multicolumn{1}{c}{ } & \multicolumn{3}{c}{Modelo 1} & \multicolumn{3}{c}{Modelo 2} & \multicolumn{3}{c}{Modelo 3} \\
+\cmidrule(l{3pt}r{3pt}){2-4} \cmidrule(l{3pt}r{3pt}){5-7} \cmidrule(l{3pt}r{3pt}){8-10}
 Parâmetro & P25 & P50 & P75 & P25 & P50 & P75 & P25 & P50 & P75\\
-\hline
+\midrule
 $\theta_3$ (Inflação) & 4,295*** & 2,650*** & 3,971*** & 3,746*** & 3,066*** & 4,075*** & 5,523** & 1,429 & 3,903***\\
  & (1,007) & (0,922) & (0,804) & (0,832) & (1,112) & (0,879) & (2,350) & (1,167) & (0,889)\\
-\hline
+\addlinespace
 $\theta_4$ (Hiato) & --- & --- & --- & 0,708* & 0,416 & 0,194 & 3,138 & 1,739 & 0,342\\
  &  &  &  & (0,395) & (0,510) & (0,293) & (2,013) & (1,131) & (0,452)\\
-\hline
+\addlinespace
 $\theta_5$ (Câmbio) & --- & --- & --- & --- & --- & --- & 0,589 & 0,296 & 0,040\\
  &  &  &  &  &  &  & (0,392) & (0,207) & (0,089)\\
-\hline
+\addlinespace
 Inércia ($\theta_1+\theta_2$) & 0,954*** & 0,963*** & 0,948*** & 0,954*** & 0,967*** & 0,952*** & 0,977*** & 0,970*** & 0,952***\\
  & (0,015) & (0,013) & (0,014) & (0,015) & (0,014) & (0,014) & (0,013) & (0,014) & (0,015)\\
-\hline
-\hline
+\bottomrule
 \end{tabular}
 \begin{tablenotes}
-\small
-\item [a] * $p<0{,}10$; ** $p<0{,}05$; *** $p<0{,}01$. Erros-padrão delta method entre parênteses.
-\item [b] Matriz de covariância assintótica sandwich do estimador QGMM de dois passos (Firpo et al., 2022).
-\item [c] Parâmetros estruturais recuperados via $\theta_k = \hat{\gamma}_k\,/\,(1 - \hat{\theta}_1 - \hat{\theta}_2)$.
-\item [d] Fonte: cálculos do autor.
+\item * $p<0{,}10$; ** $p<0{,}05$; *** $p<0{,}01$. Erros-padrão delta method entre parênteses.
+\item Vcov assintótica sandwich do QGMM de dois passos (Firpo et al., 2022).
+\item $theta_k = hat{gamma}_k / (1 - hat{theta}_1 - hat{theta}_2)$.
+\item Fonte: cálculos do autor.
 \end{tablenotes}
-\end{threeparttable}
+\end{threeparttable}}
+\endgroup{}
 
-\} \textbackslash end\{table\}
+}
+
+\end{table}%
 
 Quatro regularidades emergem da análise conjunta das tabelas:
 
@@ -916,41 +957,41 @@ Quatro regularidades emergem da análise conjunta das tabelas:
 \subsubsection{Caracterização dos Três
 Regimes}\label{caracterizauxe7uxe3o-dos-truxeas-regimes}
 
-\textbf{Quantil 0,25 --- Regime de Afrouxamento.} Este quantil
-corresponde a períodos de Selic estruturalmente abaixo da âncora de
-longo prazo, associados tipicamente a condições de atividade fraca,
-hiato negativo e câmbio apreciado, conforme documentado na Tabela 5. Via
-QGMM M3, a resposta à inflação é de 5,523 (\(p < 0{,}05\)) --- o maior
-coeficiente entre todos os quantis. Embora \(\theta_4\) e \(\theta_5\)
-não atinjam significância estatística nessa especificação, sua magnitude
-(3,138 e 0,589, respectivamente) é economicamente relevante e o Modelo 2
-via QGMM confirma reação significativa ao hiato
-(\(\theta_4 = 0{,}708^*\)). O conjunto de evidências sugere que, em
-ambientes recessivos, o BCB exibe o comportamento mais reativo: todos os
-fundamentos entram de forma relevante simultaneamente, configurando o
-que denominamos ativismo multidimensional.
+Quantil 0,25 --- Regime de Afrouxamento: Este quantil corresponde a
+períodos de Selic estruturalmente abaixo da âncora de longo prazo,
+associados tipicamente a condições de atividade fraca, hiato negativo e
+câmbio apreciado, conforme documentado na Tabela 5. Via QGMM M3, a
+resposta à inflação é de 5,523 (\(p < 0{,}05\)) --- o maior coeficiente
+entre todos os quantis. Embora \(\theta_4\) e \(\theta_5\) não atinjam
+significância estatística nessa especificação, sua magnitude (3,138 e
+0,589, respectivamente) é economicamente relevante e o Modelo 2 via QGMM
+confirma reação significativa ao hiato (\(\theta_4 = 0{,}708^*\)). O
+conjunto de evidências sugere que, em ambientes recessivos, o BCB exibe
+o comportamento mais reativo: todos os fundamentos entram de forma
+relevante simultaneamente, configurando o que denominamos ativismo
+multidimensional.
 
-\textbf{Quantil 0,50 --- Regime de Normalidade.} Na mediana, a resposta
-à inflação cai acentuadamente para 1,429 e perde significância
-estatística no QGMM M3. O hiato e o câmbio também não são
-significativos. A inércia permanece elevada (0,970). Esse padrão ---
-reação reduzida dos fundamentos, inércia dominante --- é consistente com
-a hipótese de quasi-não-identificação dos parâmetros de resposta em
-períodos de normalidade macroeconômica: quando a Selic opera próxima à
-âncora de longo prazo, a dinâmica autorregressiva da taxa de juros
-domina e os coeficientes de resposta tornam-se difíceis de separar
-estatisticamente. Trata-se de uma limitação de identificação local, não
-de ausência de reação do BCB, e é consistente com o gradualismo
-estrutural observado na inércia. A RQ M2 mostra
-\(\theta_3 = 3{,}067^{***}\) no P50, sugerindo que a resposta
-inflacionária se mantém presente em especificações mais parcimoniosas.
+Quantil 0,50 --- Regime de Normalidade: Na mediana, a resposta à
+inflação cai acentuadamente para 1,429 e perde significância estatística
+no QGMM M3. O hiato e o câmbio também não são significativos. A inércia
+permanece elevada (0,970). Esse padrão --- reação reduzida dos
+fundamentos, inércia dominante --- é consistente com a hipótese de
+quasi-não-identificação dos parâmetros de resposta em períodos de
+normalidade macroeconômica: quando a Selic opera próxima à âncora de
+longo prazo, a dinâmica autorregressiva da taxa de juros domina e os
+coeficientes de resposta tornam-se difíceis de separar estatisticamente.
+Trata-se de uma limitação de identificação local, não de ausência de
+reação do BCB, e é consistente com o gradualismo estrutural observado na
+inércia. A RQ M2 mostra \(\theta_3 = 3{,}067^{***}\) no P50, sugerindo
+que a resposta inflacionária se mantém presente em especificações mais
+parcimoniosas.
 
-\textbf{Quantil 0,75 --- Regime de Aperto.} Este quantil captura
-períodos de Selic elevada, associados a pressões inflacionárias
-persistentes e hiato positivo (Tabela 5). O BCB adota o comportamento
-que denominamos ``falcão assimétrico'': via QGMM M3, a resposta à
-inflação permanece forte e significativa (\(\theta_3 = 3{,}903^{***}\)),
-enquanto hiato (\(\theta_4 = 0{,}342\), não-significativo) e câmbio
+Quantil 0,75 --- Regime de Aperto: Este quantil captura períodos de
+Selic elevada, associados a pressões inflacionárias persistentes e hiato
+positivo (Tabela 5). O BCB adota o comportamento que denominamos
+``falcão assimétrico'': via QGMM M3, a resposta à inflação permanece
+forte e significativa (\(\theta_3 = 3{,}903^{***}\)), enquanto hiato
+(\(\theta_4 = 0{,}342\), não-significativo) e câmbio
 (\(\theta_5 = 0{,}040\), não-significativo) deixam de ser relevantes.
 Esse padrão é robusto entre modelos --- o Modelo 1 e o Modelo 2 via QGMM
 exibem coeficientes de inflação de 3,971 e 4,075, ambos altamente
@@ -1064,7 +1105,10 @@ gradualismo. Compreender essas não-linearidades é fundamental para
 avaliar a eficácia da política monetária e antecipar sua trajetória
 futura.
 
-\newpage{} \# \centering Referências \{-\}
+\newpage{}
+
+\section*{\texorpdfstring{\centering Referências}{Referências}}\label{referuxeancias}
+\addcontentsline{toc}{section}{\centering Referências}
 
 \protect\phantomsection\label{refs}
 \begin{CSLReferences}{1}{1}

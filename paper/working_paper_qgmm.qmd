@@ -31,7 +31,7 @@ bibliography: referencias.bib
 nocite: '@*'
 lang: pt-BR
 abstract: |
-  Este artigo investiga não-linearidades na função de reação do Banco Central do Brasil através do GMM Quantílico, estimando uma Regra de Taylor estendida com dados mensais de 2006 a 2025. Os resultados revelam padrões de "ativismo nos extremos": em cenários recessivos, o BCB exibe forte aversão a quedas da atividade, com resposta ao hiato cinco vezes superior à média; em cenários de aperto, adota postura de "falcão assimétrico", priorizando exclusivamente o controle inflacionário. A inércia permanece elevada em todos os regimes, confirmando o gradualismo estrutural. Esses achados demonstram que a política monetária brasileira é estado-dependente, contrariando modelos lineares convencionais.
+  Este artigo investiga não-linearidades na função de reação do Banco Central do Brasil via GMM Quantílico, estimando uma Regra de Taylor estendida com dados mensais de 2006 a 2025. Os resultados revelam ativismo assimétrico: em regimes de afrouxamento, o BCB reage simultaneamente à inflação, ao hiato e ao câmbio; em regimes de aperto, adota postura de falcão assimétrico, priorizando exclusivamente o controle inflacionário. No regime de normalidade, a forte persistência autorregressiva domina a identificação dos parâmetros de resposta, evidência de gradualismo estrutural estado-dependente. Esses achados contradizem modelos lineares convencionais e têm implicações diretas para a previsibilidade da política monetária.
 ---
 
 \begingroup
@@ -199,6 +199,8 @@ As variáveis são definidas como segue:
 
 A Tabela 1 reporta os resultados do Teste ERS (DF-GLS) para raiz unitária. As séries em nível (log da atividade e log do câmbio) não rejeitam raiz unitária a 5%, enquanto suas versões em desvios são estacionárias. A Selic em nível rejeita raiz unitária a 10%, mas não a 5%, refletindo sua persistência. Esses resultados sustentam a modelagem em termos de desvios $(i_t - i_t^{LR})$, construída a partir de componentes estacionários.
 
+O teste de Chow aplicado à Selic identifica uma quebra estrutural em junho de 2017. A data coincide com o final de um ciclo de afrouxamento que levou a Selic a 7% a.a., o mínimo histórico até então. Embora não haja um evento discreto específico, a quebra sugere uma transição de regime, de juros estruturalmente altos (2006–2015) para patamares mais baixos (2017–2019). Essa evidência reforça a hipótese de não-linearidade na função de reação, motivando o uso do QGMM.
+
 ```{r}
 #| message: false
 #| warning: false
@@ -259,13 +261,21 @@ stationarity_results <- bind_rows(
   bind_cols(tibble(Variável = "Gap do Câmbio"), run_ers_test(vars_to_test$`Gap do Câmbio (usdbrl_gap)`, model = "constant"))
 )
 
-kable(stationarity_results, format = "pipe", 
-      caption = "Testes de Estacionariedade. H0: A série possui raiz unitária.")
+kable(stationarity_results, format = "latex", 
+      booktabs = TRUE,         # Estilo acadêmico profissional
+      linesep = "",
+      align = c("l","c","c","c","c")) |> 
+  kable_styling(
+    latex_options = c("HOLD_position", "scale_down"), # Ajuste às margens
+    font_size = 9 # Padronizado com as demais tabelas
+  )
 ```
 
-O teste de Chow aplicado à Selic identifica uma quebra estrutural em junho de 2017. A data coincide com o final de um ciclo de afrouxamento que levou a Selic a 7% a.a., o mínimo histórico até então. Embora não haja um evento discreto específico, a quebra sugere uma transição de regime, de juros estruturalmente altos (2006–2015) para patamares mais baixos (2017–2019). Essa evidência reforça a hipótese de não-linearidade na função de reação, motivando o uso do QGMM.
+A Tabela 2 complementa a análise ao descrever as condições macroeconômicas medianas associadas a cada regime monetário, definidos pelos quantis 0,25 e 0,75 do desvio da Selic em relação à âncora de longo prazo. Os contrastes são economicamente coerentes com o período amostral (2006-2025) e ajudam a ancorar a interpretação dos resultados quantílicos apresentados na Seção 5.
 
 ```{r}
+#| label: tbl-descritiva-regimes
+#| tbl-cap: "Estatísticas das Condições Macroeconômicas por Regime Monetário"
 #| message: false
 #| warning: false
 #| echo: false
@@ -274,9 +284,9 @@ library(knitr)
 library(kableExtra)
 library(dplyr)
 
+# Carregamento e Processamento (Mantido o seu original)
 dados_reg_adj <- readxl::read_xlsx("../data/dados_reg_adj.xlsx")
  
-# Define regimes pelos quantis 0.25 e 0.75 do juros_gap
 q25 <- quantile(dados_reg_adj$juros_gap, 0.25, na.rm = TRUE)
 q75 <- quantile(dados_reg_adj$juros_gap, 0.75, na.rm = TRUE)
  
@@ -301,69 +311,53 @@ tab_desc <- dados_reg_adj %>%
     "Aperto ($\\tau \\geq 0{,}75$)"
   )))
  
-kable(tab_desc, "latex", booktabs = FALSE,
+# Geração da Tabela com Estilo Coeso
+kable(tab_desc, "latex", 
+      booktabs = TRUE,         # Estilo acadêmico profissional
       linesep = "",
       escape = FALSE,
-      caption = "Medianas das Condições Macroeconômicas por Regime Monetário",
       col.names = c("Regime", "Obs.", "Selic (\\% a.a.)",
                     "Gap de Inflação", "Hiato do Produto", "Gap Cambial"),
       align = c("l","c","c","c","c","c")) %>%
-  kable_styling(latex_options = "hold_position") %>%
-  row_spec(nrow(tab_desc), extra_latex_after = "\\hline") %>%
-  add_footnote(
-    c("Regimes definidos pelos quantis 0,25 e 0,75 do desvio da Selic em relação à âncora de longo prazo ($i_t - i_t^{LR}$).",
+  kable_styling(
+    latex_options = c("HOLD_position", "scale_down"), # Ajuste às margens
+    font_size = 9 # Padronizado com as demais tabelas
+  ) %>%
+  footnote(
+    general = c(
+      "Regimes definidos pelos quantis 0,25 e 0,75 do desvio da Selic em relação à âncora de longo prazo ($i_t - i_t^{LR}$).",
       "Selic reportada em nível (desvio + âncora de longo prazo). Demais variáveis em desvio.",
-      "Fonte: cálculos do autor."),
-    threeparttable = TRUE, escape = FALSE
+      "Fonte: cálculos do autor."
+    ),
+    general_title  = "Nota:",
+    escape         = FALSE,
+    threeparttable = TRUE
   )
 ```
-
-A Tabela 2 complementa a análise ao descrever as condições macroeconômicas
-medianas associadas a cada regime monetário, definidos pelos quantis 0,25 e
-0,75 do desvio da Selic em relação à âncora de longo prazo. Os contrastes são
-economicamente coerentes com o período amostral (2006--2025) e ajudam a
-ancorar a interpretação dos resultados quantílicos apresentados na Seção 5.
  
-O regime de **afrouxamento** ($\tau \leq 0{,}25$) corresponde a episódios em
-que a Selic operou abaixo da âncora de longo prazo, com hiato do produto
-negativo e gap de inflação próximo de zero ou negativo. Esse perfil é
-consistente com os ciclos de corte de juros de 2009--2010 (pós-crise
-financeira global), 2011--2013 (expansão fiscal e queda dos juros sob Tombini)
-e 2017--2019 (recuperação lenta após a recessão de 2015--2016). Nesses
-períodos, a Selic esteve frequentemente abaixo do nível neutro estimado pelo
-BCB, e a atividade econômica era o principal ponto de atenção do Copom.
+O regime de afrouxamento ($\tau \leq 0{,}25$) corresponde a episódios em que a Selic operou abaixo da âncora de longo prazo, com hiato do produto negativo e gap de inflação próximo de zero ou negativo. Esse perfil é consistente com os ciclos de corte de juros de 2009-2010 (pós-crise financeira global), 2011-2013 (expansão fiscal e queda dos juros sob Tombini) e 2017-2019 (recuperação lenta após a recessão de 2015-2016). Nesses períodos, a Selic esteve frequentemente abaixo do nível neutro estimado pelo BCB, e a atividade econômica era o principal ponto de atenção do Copom.
  
-O regime de **normalidade** ($0{,}25 < \tau < 0{,}75$) captura a maioria das
-reuniões do Copom, com Selic próxima à âncora, hiato modestamente negativo e
-inflação próxima da meta. É nesse regime que a política monetária opera de
-forma mais inercial, com ajustes graduais e ausência de choques expressivos.
+O regime de normalidade ($0{,}25 < \tau < 0{,}75$) captura a maioria das reuniões do Copom, com Selic próxima à âncora, hiato modestamente negativo e inflação próxima da meta. É nesse regime que a política monetária opera de forma mais inercial, com ajustes graduais e ausência de choques expressivos.
  
-O regime de **aperto** ($\tau \geq 0{,}75$) caracteriza episódios em que a
-Selic foi elevada substancialmente acima da âncora de longo prazo, com gap de
-inflação positivo e câmbio depreciado. Os principais episódios enquadrados
-aqui são 2015--2016 (crise fiscal e inflação persistente acima da meta),
-2021--2023 (ciclo de alta pós-pandemia, com inflação de 12\% ao pico) e o
-início do ciclo de 2024--2025. Em todos esses casos, o BCB comunicou
-explicitamente a prioridade de convergência da inflação à meta, em detrimento
-de considerações de curto prazo sobre atividade.
+O regime de aperto ($\tau \geq 0{,}75$) caracteriza episódios em que a Selic foi elevada substancialmente acima da âncora de longo prazo, com gap de inflação positivo e câmbio depreciado. Os principais episódios enquadrados aqui são 2015-2016 (crise fiscal e inflação persistente acima da meta), 2021-2023 (ciclo de alta pós-pandemia, com inflação de 12\% ao pico) e o início do ciclo de 2024-2025. Em todos esses casos, o BCB comunicou explicitamente a prioridade de convergência da inflação à meta, em detrimento de considerações de curto prazo sobre atividade.
  
-Esses contrastes entre regimes fornecem o contexto econômico necessário para
-interpretar a heterogeneidade dos parâmetros estruturais estimados na próxima
-seção.
+Esses contrastes entre regimes fornecem o contexto econômico necessário para interpretar a  heterogeneidade dos parâmetros estruturais estimados na próxima seção.
 
 # Resultados
 
-A Tabela 2 apresenta a estatística J de Hansen para todas as especificações GMM e QGMM. Em nenhum caso rejeitamos a exogeneidade dos instrumentos a 5%, validando a estratégia de identificação. O menor p-valor (0,090, no QGMM M3 para o quantil 0,50) permanece acima do limiar convencional.
+A Tabela 3 apresenta a estatística J de Hansen para todas as especificações GMM e QGMM. Em nenhum caso rejeitamos a exogeneidade dos instrumentos a 5%, validando a estratégia de identificação. O menor p-valor (0,090, no QGMM M3 para o quantil 0,50) permanece acima do limiar convencional.
 
 ```{r}
+#| label: tbl-hansen
+#| tbl-cap: "Teste J de Hansen para Validade dos Instrumentos"
+#| echo: false
 #| message: false
 #| warning: false
-#| echo: false
 
 library(knitr)
 library(kableExtra)
 
-# 1. Criando o Data Frame com os dados fornecidos
+# 1. Criando o Data Frame
 df_hansen <- data.frame(
   Modelo = c("GMM M1", "GMM M2", "GMM M3",
              "QGMM M1 (P25)", "QGMM M1 (P50)", "QGMM M1 (P75)",
@@ -376,22 +370,85 @@ df_hansen <- data.frame(
               0.806, 0.838, 0.729, 0.603, 0.090, 0.851)
 )
 
-# 2. Gerando a tabela formatada
-kable(df_hansen, "latex", booktabs = FALSE, 
-      linesep = "", # Remove linhas internas
-      caption = "Teste J de Hansen para Validade dos Instrumentos",
-      col.names = c("Modelo", "J-Statistic", "DF", "P-Value"),
+# 2. Gerando a tabela com estilo coeso
+kable(df_hansen, "latex", 
+      booktabs = TRUE,          # Estilo acadêmico profissional
+      linesep = "", 
+      escape = FALSE,
+      col.names = c("Modelo", "Estatística J", "GL", "P-Valor"),
       align = c("l", "c", "c", "c")) %>% 
-  kable_styling(latex_options = "hold_position") %>%
-  row_spec(nrow(df_hansen), extra_latex_after = "\\hline") %>% 
-  add_footnote(c("Nota: H0 = todos os instrumentos são exógenos.", 
-                 "Fonte: cálculos do autor."),
-               threeparttable = TRUE)
+  kable_styling(
+    latex_options = c("HOLD_position", "scale_down"), 
+    font_size = 9 # Padronizado com as tabelas anteriores
+  ) %>%
+  # Agrupamento visual: Espaço após GMM, QGMM M1 e QGMM M2
+  row_spec(c(3, 6, 9), extra_latex_after = "\\addlinespace") %>% 
+  footnote(
+    general = c(
+      "H0: Instrumentos são exógenos (não correlacionados com o erro).", 
+      "GL: Graus de Liberdade.",
+      "Fonte: cálculos do autor."
+    ),
+    general_title  = "Nota:",
+    escape         = FALSE,
+    threeparttable = TRUE
+  )
 ```
 
 ## Estimativas da Média Condicional
 
-A Tabela 3 compara estimativas OLS e GMM. Os principais padrões são:
+A Tabela 4 compara estimativas OLS e GMM. Os principais padrões são:
+
+```{r}
+#| label: tbl-media-condicional
+#| tbl-cap: "Resultados das Estimações da Média Condicional (OLS e GMM)"
+#| echo: false
+#| message: false
+#| warning: false
+
+library(knitr)
+library(kableExtra)
+
+# 1. Construção do Data Frame
+df_resultados <- data.frame(
+  Parametro = c(
+    "Inflação ($\\theta_{3}$)", "", 
+    "Hiato ($\\theta_{4}$)",    "", 
+    "Câmbio ($\\theta_{5}$)",   "", 
+    "Inércia ($\\theta_{1}+\\theta_{2}$)", ""
+  ),
+  OLS_M1 = c("3.559***", "(0.563)", "---", "", "---", "", "0.939***", "(0.016)"),
+  GMM_M1 = c("3.447***", "(0.400)", "---", "", "---", "", "0.938***", "(0.011)"),
+  OLS_M2 = c("3.562***", "(0.608)", "0.561**", "(0.253)", "---", "", "0.945***", "(0.017)"),
+  GMM_M2 = c("3.453***", "(0.432)", "0.618***", "(0.227)", "---", "", "0.944***", "(0.012)"),
+  OLS_M3 = c("3.402***", "(0.621)", "0.940**", "(0.372)", "0.151*", "(0.084)", "0.951***", "(0.016)"),
+  GMM_M3 = c("3.240***", "(0.509)", "1.041***", "(0.351)", "0.165**", "(0.068)", "0.953***", "(0.011)")
+)
+
+# 2. Geração da Tabela com Estilo Coeso
+kable(df_resultados, "latex", 
+      booktabs = TRUE,          # Estilo acadêmico profissional
+      linesep = "",               
+      escape = FALSE,             
+      col.names = c("Parâmetro", "OLS M1", "GMM M1", "OLS M2", "GMM M2", "OLS M3", "GMM M3"),
+      align = c("l", rep("c", 6))) %>% 
+  kable_styling(
+    latex_options = c("HOLD_position", "scale_down"), # Garante que fite na margem
+    font_size = 9 # Padronizado com as tabelas anteriores
+  ) %>% 
+  # Espaçamento para agrupar visualmente Parâmetro + Erro Padrão
+  row_spec(c(2, 4, 6), extra_latex_after = "\\addlinespace") %>% 
+  footnote(
+    general = c(
+      "* $p<0{,}10$; ** $p<0{,}05$; *** $p<0{,}01$.", 
+      "Desvios-padrão entre parênteses.",
+      "Fonte: cálculos do autor."
+    ),
+    general_title  = "",
+    escape         = FALSE,
+    threeparttable = TRUE
+  )
+```
 
 (i) A resposta à inflação ($\theta_{3}$) é elevada e estável entre especificações, variando entre 3,24 e 3,56. Os coeficientes acima de 1 confirmam aderência ao Princípio de Taylor e caracterizam forte postura hawkish do BCB.
 
@@ -403,58 +460,20 @@ A Tabela 3 compara estimativas OLS e GMM. Os principais padrões são:
 
 (v) OLS superestima levemente $\theta_{3}$ e $\theta_{4}$, mas as conclusões qualitativas não se alteram; o GMM é preferível por corrigir endogeneidade.
 
-```{r}
-#| message: false
-#| warning: false
-#| echo: false
-
-library(knitr)
-library(kableExtra)
-
-# 1. Construção do Data Frame (Mantendo os símbolos LaTeX com \\)
-df_resultados <- data.frame(
-  Parametro = c("Inflação ($\\theta_{3}$)", "", 
-                "Hiato ($\\theta_{4}$)", "", 
-                "Câmbio ($\\theta_{5}$)", "", 
-                "Inércia ($\\theta_{1}+\\theta_{2}$) ", ""),
-  
-  OLS_M1 = c("3.559***", "(0.563)", "---", "", "---", "", "0.939***", "(0.016)"),
-  GMM_M1 = c("3.447***", "(0.400)", "---", "", "---", "", "0.938***", "(0.011)"),
-  
-  OLS_M2 = c("3.562***", "(0.608)", "0.561**", "(0.253)", "---", "", "0.945***", "(0.017)"),
-  GMM_M2 = c("3.453***", "(0.432)", "0.618***", "(0.227)", "---", "", "0.944***", "(0.012)"),
-  
-  OLS_M3 = c("3.402***", "(0.621)", "0.940**", "(0.372)", "0.151*", "(0.084)", "0.951***", "(0.016)"),
-  GMM_M3 = c("3.240***", "(0.509)", "1.041***", "(0.351)", "0.165**", "(0.068)", "0.953***", "(0.011)")
-)
-
-# 2. Geração da Tabela CORRIGIDA
-kable(df_resultados, "latex", booktabs = FALSE, 
-      linesep = "",               
-      escape = FALSE,             
-      caption = "Resultados das Estimações da Média Condicional",
-      col.names = c("Parâmetro", "OLS M1", "GMM M1", "OLS M2", "GMM M2", "OLS M3", "GMM M3"),
-      align = c("l", "c", "c", "c", "c", "c", "c")) %>% 
-  kable_styling(latex_options = c("hold_position"), font_size = 12) %>% 
-  row_spec(nrow(df_resultados), extra_latex_after = "\\hline") %>% 
-  add_footnote(c("* p<0.10, ** p<0.05, *** p<0.01", 
-                 "Desvios-padrão entre parênteses.",
-                 "Fonte: cálculos do autor."),
-               threeparttable = TRUE)
-```
-
 ## Regressão Quantílica: Evidências de Não-Linearidade
 
-As Tabelas 4a e 4b apresentam os parâmetros estruturais estimados por Regressão Quantílica e GMM Quantílico para os três modelos nos quantis 0,25, 0,50 e 0,75. A referência central da análise é o Modelo 3 via QGMM, por ser a especificação mais completa e corrigida por endogeneidade. Os resultados dos Modelos 1 e 2 são apresentados para documentar a progressão das especificações e confirmar a robustez qualitativa dos padrões.
+As Tabelas 5 e 6 apresentam os parâmetros estruturais estimados por Regressão Quantílica e GMM Quantílico para os três modelos nos quantis 0,25, 0,50 e 0,75. A referência central da análise é o Modelo 3 via QGMM, por ser a especificação mais completa e corrigida por endogeneidade. Os resultados dos Modelos 1 e 2 são apresentados para documentar a progressão das especificações e confirmar a robustez qualitativa dos padrões.
 
 ```{r}
 #| message: false
 #| warning: false
 #| echo: false
- 
+#| label: tbl-rq
+#| tbl-cap: "Regressão Quantílica (RQ) - Parâmetros Estruturais"
+
 library(knitr)
 library(kableExtra)
- 
+
 tab_rq <- data.frame(
   Parametro = c(
     "$\\theta_3$ (Inflação)", "",
@@ -462,41 +481,45 @@ tab_rq <- data.frame(
     "$\\theta_5$ (Câmbio)",   "",
     "Inércia ($\\theta_1+\\theta_2$)", ""
   ),
-  # Modelo 1
-  M1_P25 = c("4,113***","(1,087)", "---","",     "---","",     "0,952***","(0,016)"),
-  M1_P50 = c("2,725***","(0,883)", "---","",     "---","",     "0,965***","(0,012)"),
-  M1_P75 = c("3,927***","(0,974)", "---","",     "---","",     "0,948***","(0,016)"),
-  # Modelo 2
-  M2_P25 = c("3,851***","(1,223)", "0,696","(0,599)", "---","", "0,955***","(0,017)"),
-  M2_P50 = c("3,067***","(0,995)", "0,416","(0,592)", "---","", "0,967***","(0,014)"),
-  M2_P75 = c("4,024***","(1,100)", "0,275","(0,288)", "---","", "0,952***","(0,016)"),
-  # Modelo 3
+  M1_P25 = c("4,113***","(1,087)", "---","",      "---","",      "0,952***","(0,016)"),
+  M1_P50 = c("2,725***","(0,883)", "---","",      "---","",      "0,965***","(0,012)"),
+  M1_P75 = c("3,927***","(0,974)", "---","",      "---","",      "0,948***","(0,016)"),
+  M2_P25 = c("3,851***","(1,223)", "0,696","(0,599)", "---","",  "0,955***","(0,017)"),
+  M2_P50 = c("3,067***","(0,995)", "0,416","(0,592)", "---","",  "0,967***","(0,014)"),
+  M2_P75 = c("4,024***","(1,100)", "0,275","(0,288)", "---","",  "0,952***","(0,016)"),
   M3_P25 = c("4,905**", "(1,957)", "2,697","(2,144)", "0,512","(0,366)", "0,974***","(0,015)"),
   M3_P50 = c("1,494",   "(1,041)", "1,885*","(1,083)","0,333**","(0,165)","0,974***","(0,011)"),
   M3_P75 = c("3,903***","(1,246)", "0,342","(0,467)", "0,040","(0,095)", "0,952***","(0,019)")
 )
- 
-kable(tab_rq, "latex", booktabs = FALSE,
-      linesep = "",
-      escape = FALSE,
-      caption = "Regressão Quantílica (RQ) - Parâmetros Estruturais",
+
+kable(tab_rq, "latex",
+      booktabs = TRUE,          # Estilo acadêmico limpo
+      linesep  = "",
+      escape   = FALSE,
       col.names = c("Parâmetro",
                     "P25","P50","P75",
                     "P25","P50","P75",
                     "P25","P50","P75"),
       align = c("l", rep("c", 9))) %>%
-  kable_styling(latex_options = c("hold_position","scale_down"), font_size = 11) %>%
-  add_header_above(c(" "=1, "Modelo 1"=3, "Modelo 2"=3, "Modelo 3"=3)) %>%
-  row_spec(nrow(tab_rq), extra_latex_after = "\\hline") %>%
-  row_spec(2, extra_latex_after = "\\hline") %>%
-  row_spec(4, extra_latex_after = "\\hline") %>%
-  row_spec(6, extra_latex_after = "\\hline") %>%
-  add_footnote(
-    c("* $p<0{,}10$; ** $p<0{,}05$; *** $p<0{,}01$. Erros-padrão delta method entre parênteses.",
-      "Matriz de covariância estimada via \\textit{sparsity function} (método NID, Koenker & Bassett, 1978).",
-      "Parâmetros estruturais recuperados via $\\theta_k = \\hat{\\gamma}_k\\,/\\,(1 - \\hat{\\theta}_1 - \\hat{\\theta}_2)$.",
-      "Fonte: cálculos do autor."),
-    threeparttable = TRUE, escape = FALSE
+  kable_styling(
+    latex_options = c("HOLD_position", "scale_down"), # Ajusta à largura da margem
+    font_size     = 9,
+    full_width    = FALSE
+  ) %>%
+  add_header_above(c(" " = 1, "Modelo 1" = 3, "Modelo 2" = 3, "Modelo 3" = 3),
+                   escape = FALSE) %>%
+  # Espaçamento entre os blocos de variáveis (coeficiente + erro padrão)
+  row_spec(c(2, 4, 6), extra_latex_after = "\\addlinespace") %>% 
+  footnote(
+    general = c(
+      "* $p<0{,}10$; ** $p<0{,}05$; *** $p<0{,}01$. Erros-padrão delta method entre parênteses.",
+      "Vcov via \\textit{sparsity function} (NID, Koenker e Bassett, 1978).",
+      "$\\theta_k = \\hat{\\gamma}_k / (1 - \\hat{\\theta}_1 - \\hat{\\theta}_2)$.",
+      "Fonte: cálculos do autor."
+    ),
+    general_title  = "",
+    escape         = FALSE,
+    threeparttable = TRUE # Mantém a nota de rodapé alinhada à largura da tabela
   )
 ```
 
@@ -504,10 +527,12 @@ kable(tab_rq, "latex", booktabs = FALSE,
 #| message: false
 #| warning: false
 #| echo: false
+#| label: tbl-qgmm
+#| tbl-cap: "GMM Quantílico (QGMM) - Parâmetros Estruturais"
  
 library(knitr)
 library(kableExtra)
- 
+
 tab_qgmm <- data.frame(
   Parametro = c(
     "$\\theta_3$ (Inflação)", "",
@@ -515,41 +540,45 @@ tab_qgmm <- data.frame(
     "$\\theta_5$ (Câmbio)",   "",
     "Inércia ($\\theta_1+\\theta_2$)", ""
   ),
-  # Modelo 1
-  M1_P25 = c("4,295***","(1,007)", "---","",     "---","",     "0,954***","(0,015)"),
-  M1_P50 = c("2,650***","(0,922)", "---","",     "---","",     "0,963***","(0,013)"),
-  M1_P75 = c("3,971***","(0,804)", "---","",     "---","",     "0,948***","(0,014)"),
-  # Modelo 2
+  M1_P25 = c("4,295***","(1,007)", "---","",      "---","",      "0,954***","(0,015)"),
+  M1_P50 = c("2,650***","(0,922)", "---","",      "---","",      "0,963***","(0,013)"),
+  M1_P75 = c("3,971***","(0,804)", "---","",      "---","",      "0,948***","(0,014)"),
   M2_P25 = c("3,746***","(0,832)", "0,708*","(0,395)", "---","", "0,954***","(0,015)"),
   M2_P50 = c("3,066***","(1,112)", "0,416","(0,510)",  "---","", "0,967***","(0,014)"),
   M2_P75 = c("4,075***","(0,879)", "0,194","(0,293)",  "---","", "0,952***","(0,014)"),
-  # Modelo 3
   M3_P25 = c("5,523**", "(2,350)", "3,138","(2,013)", "0,589","(0,392)", "0,977***","(0,013)"),
   M3_P50 = c("1,429",   "(1,167)", "1,739","(1,131)", "0,296","(0,207)", "0,970***","(0,014)"),
   M3_P75 = c("3,903***","(0,889)", "0,342","(0,452)", "0,040","(0,089)", "0,952***","(0,015)")
 )
- 
-kable(tab_qgmm, "latex", booktabs = FALSE,
-      linesep = "",
-      escape = FALSE,
-      caption = "GMM Quantílico (QGMM) - Parâmetros Estruturais",
+
+kable(tab_qgmm, "latex",
+      booktabs = TRUE,          # Ativa o estilo acadêmico (linhas horizontais limpas)
+      linesep  = "",
+      escape   = FALSE,
       col.names = c("Parâmetro",
                     "P25","P50","P75",
                     "P25","P50","P75",
                     "P25","P50","P75"),
       align = c("l", rep("c", 9))) %>%
-  kable_styling(latex_options = c("hold_position","scale_down"), font_size = 11) %>%
-  add_header_above(c(" "=1, "Modelo 1"=3, "Modelo 2"=3, "Modelo 3"=3)) %>%
-  row_spec(nrow(tab_qgmm), extra_latex_after = "\\hline") %>%
-  row_spec(2, extra_latex_after = "\\hline") %>%
-  row_spec(4, extra_latex_after = "\\hline") %>%
-  row_spec(6, extra_latex_after = "\\hline") %>%
-  add_footnote(
-    c("* $p<0{,}10$; ** $p<0{,}05$; *** $p<0{,}01$. Erros-padrão delta method entre parênteses.",
-      "Matriz de covariância assintótica sandwich do estimador QGMM de dois passos (Firpo et al., 2022).",
-      "Parâmetros estruturais recuperados via $\\theta_k = \\hat{\\gamma}_k\\,/\\,(1 - \\hat{\\theta}_1 - \\hat{\\theta}_2)$.",
-      "Fonte: cálculos do autor."),
-    threeparttable = TRUE, escape = FALSE
+  kable_styling(
+    latex_options = c("HOLD_position", "scale_down"), # 'scale_down' força o encaixe na margem
+    font_size     = 9,
+    full_width    = FALSE
+  ) %>%
+  add_header_above(c(" " = 1, "Modelo 1" = 3, "Modelo 2" = 3, "Modelo 3" = 3),
+                   escape = FALSE) %>%
+  # Adiciona as linhas horizontais entre os blocos de parâmetros para facilitar a leitura
+  row_spec(c(2, 4, 6), extra_latex_after = "\\addlinespace") %>% 
+  footnote(
+    general = c(
+      "* $p<0{,}10$; ** $p<0{,}05$; *** $p<0{,}01$. Erros-padrão delta method entre parênteses.",
+      "Vcov assintótica sandwich do QGMM de dois passos (Firpo et al., 2022).",
+      "$\\theta_k = \\hat{\\gamma}_k / (1 - \\hat{\\theta}_1 - \\hat{\\theta}_2)$.",
+      "Fonte: cálculos do autor."
+    ),
+    general_title  = "",
+    escape         = FALSE,
+    threeparttable = TRUE # Ajuda a manter a nota de rodapé alinhada à largura da tabela
   )
 ```
 
@@ -563,15 +592,13 @@ Quatro regularidades emergem da análise conjunta das tabelas:
  
 (iv) A inércia ($\theta_1 + \theta_2$) permanece entre 0,948 e 0,977 em todos os quantis e modelos, sempre altamente significativa. A estabilidade desse parâmetro ao longo da distribuição condicional da Selic confirma que o gradualismo é uma característica estrutural da condução da política monetária brasileira, não contingente ao regime.
 
-
-
 ### Caracterização dos Três Regimes
  
-**Quantil 0,25 — Regime de Afrouxamento.** Este quantil corresponde a períodos de Selic estruturalmente abaixo da âncora de longo prazo, associados tipicamente a condições de atividade fraca, hiato negativo e câmbio apreciado, conforme documentado na Tabela 5. Via QGMM M3, a resposta à inflação é de 5,523 ($p < 0{,}05$) — o maior coeficiente entre todos os quantis. Embora $\theta_4$ e $\theta_5$ não atinjam significância estatística nessa especificação, sua magnitude (3,138 e 0,589, respectivamente) é economicamente relevante e o Modelo 2 via QGMM confirma reação significativa ao hiato ($\theta_4 = 0{,}708^*$). O conjunto de evidências sugere que, em ambientes recessivos, o BCB exibe o comportamento mais reativo: todos os fundamentos entram de forma relevante simultaneamente, configurando o que denominamos ativismo multidimensional.
+Quantil 0,25 — Regime de Afrouxamento: Este quantil corresponde a períodos de Selic estruturalmente abaixo da âncora de longo prazo, associados tipicamente a condições de atividade fraca, hiato negativo e câmbio apreciado, conforme documentado na Tabela 5. Via QGMM M3, a resposta à inflação é de 5,523 ($p < 0{,}05$) — o maior coeficiente entre todos os quantis. Embora $\theta_4$ e $\theta_5$ não atinjam significância estatística nessa especificação, sua magnitude (3,138 e 0,589, respectivamente) é economicamente relevante e o Modelo 2 via QGMM confirma reação significativa ao hiato ($\theta_4 = 0{,}708^*$). O conjunto de evidências sugere que, em ambientes recessivos, o BCB exibe o comportamento mais reativo: todos os fundamentos entram de forma relevante simultaneamente, configurando o que denominamos ativismo multidimensional.
  
-**Quantil 0,50 — Regime de Normalidade.** Na mediana, a resposta à inflação cai acentuadamente para 1,429 e perde significância estatística no QGMM M3. O hiato e o câmbio também não são significativos. A inércia permanece elevada (0,970). Esse padrão — reação reduzida dos fundamentos, inércia dominante — é consistente com a hipótese de quasi-não-identificação dos parâmetros de resposta em períodos de normalidade macroeconômica: quando a Selic opera próxima à âncora de longo prazo, a dinâmica autorregressiva da taxa de juros domina e os coeficientes de resposta tornam-se difíceis de separar estatisticamente. Trata-se de uma limitação de identificação local, não de ausência de reação do BCB, e é consistente com o gradualismo estrutural observado na inércia. A RQ M2 mostra $\theta_3 = 3{,}067^{***}$ no P50, sugerindo que a resposta inflacionária se mantém presente em especificações mais parcimoniosas.
+Quantil 0,50 — Regime de Normalidade: Na mediana, a resposta à inflação cai acentuadamente para 1,429 e perde significância estatística no QGMM M3. O hiato e o câmbio também não são significativos. A inércia permanece elevada (0,970). Esse padrão — reação reduzida dos fundamentos, inércia dominante — é consistente com a hipótese de quasi-não-identificação dos parâmetros de resposta em períodos de normalidade macroeconômica: quando a Selic opera próxima à âncora de longo prazo, a dinâmica autorregressiva da taxa de juros domina e os coeficientes de resposta tornam-se difíceis de separar estatisticamente. Trata-se de uma limitação de identificação local, não de ausência de reação do BCB, e é consistente com o gradualismo estrutural observado na inércia. A RQ M2 mostra $\theta_3 = 3{,}067^{***}$ no P50, sugerindo que a resposta inflacionária se mantém presente em especificações mais parcimoniosas.
  
-**Quantil 0,75 — Regime de Aperto.** Este quantil captura períodos de Selic elevada, associados a pressões inflacionárias persistentes e hiato positivo (Tabela 5). O BCB adota o comportamento que denominamos "falcão assimétrico": via QGMM M3, a resposta à inflação permanece forte e significativa ($\theta_3 = 3{,}903^{***}$), enquanto hiato ($\theta_4 = 0{,}342$, não-significativo) e câmbio ($\theta_5 = 0{,}040$, não-significativo) deixam de ser relevantes. Esse padrão é robusto entre modelos — o Modelo 1 e o Modelo 2 via QGMM exibem coeficientes de inflação de 3,971 e 4,075, ambos altamente significativos, com hiato e câmbio também não-significativos. A unidimensionalidade da reação no P75 é consistente com modelos de preservação de credibilidade em economias com elevada memória inflacionária: quando os desvios da meta são persistentes, o custo de sinalizar flexibilidade supera o benefício de reagir ao ciclo econômico.
+Quantil 0,75 — Regime de Aperto: Este quantil captura períodos de Selic elevada, associados a pressões inflacionárias persistentes e hiato positivo (Tabela 5). O BCB adota o comportamento que denominamos "falcão assimétrico": via QGMM M3, a resposta à inflação permanece forte e significativa ($\theta_3 = 3{,}903^{***}$), enquanto hiato ($\theta_4 = 0{,}342$, não-significativo) e câmbio ($\theta_5 = 0{,}040$, não-significativo) deixam de ser relevantes. Esse padrão é robusto entre modelos — o Modelo 1 e o Modelo 2 via QGMM exibem coeficientes de inflação de 3,971 e 4,075, ambos altamente significativos, com hiato e câmbio também não-significativos. A unidimensionalidade da reação no P75 é consistente com modelos de preservação de credibilidade em economias com elevada memória inflacionária: quando os desvios da meta são persistentes, o custo de sinalizar flexibilidade supera o benefício de reagir ao ciclo econômico.
  
 ### Comparação entre RQ e QGMM
  
@@ -601,6 +628,9 @@ Algumas limitações devem ser reconhecidas. A amostra, embora extensa para padr
 
 Ainda assim, este artigo avança a literatura em três dimensões: demonstra a viabilidade da aplicação do QGMM a regras de Taylor; quantifica as assimetrias da função de reação do BCB com precisão inédita; e oferece evidência robusta de comportamento estado-dependente. Em síntese, o BCB não segue uma Regra de Taylor linear, mas uma regra condicionada ao regime macroeconômico, alternando entre forte ativismo e postura mais previsível, sempre preservando um elevado grau de gradualismo. Compreender essas não-linearidades é fundamental para avaliar a eficácia da política monetária e antecipar sua trajetória futura.
 
+
 {{< pagebreak >}}
+
 # \centering Referências {-}
+
 <div id="refs"></div>
