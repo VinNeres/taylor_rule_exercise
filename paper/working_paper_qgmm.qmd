@@ -54,7 +54,7 @@ No Brasil, após a adoção do regime de metas em 1999, diversos estudos caracte
 
 Um aspecto menos explorado, porém, diz respeito à possível não-linearidade e assimetria da função de reação. Barcellos e De Mello (2014) mostram respostas mais intensas quando os desvios inflacionários são elevados, enquanto Luporini (2015) aponta instabilidade temporal, sugerindo que o comportamento do Comitê de Política Monetária - Copom pode variar entre diferentes regimes macroeconômicos. Surge, assim, a pergunta central: o BCB reage de forma uniforme em distintos estados da economia, ou sua função de reação se altera entre cenários de aperto, normalidade e afrouxamento?
 
-Para responder a essa questão, este artigo utiliza o GMM Quantílico - QGMM, proposto por Firpo et al. (2022), que permite estimar coeficientes quantílicos na presença de endogeneidade. O método combina a robustez do GMM com a flexibilidade da regressão quantílica, constituindo, até onde sabe-se, a primeira aplicação do QGMM para analisar a função de reação de um banco central.
+Para responder a essa questão, este artigo utiliza o GMM Quantílico - QGMM, estimador que combina a robustez do GMM com a flexibilidade da regressão quantílica para produzir estimativas quantílicas consistentes na presença de endogeneidade. O método fundamenta-se nas condições de momento de Chernozhukov e Hansen (2006), que demonstram que o estimador de regressão quantílica instrumental é assintoticamente equivalente a um estimador GMM baseado na condição $E\left[Z_t\left(\tau - \mathbb{1}((i_t - i_t^{LR}) - X_t'\beta_\tau \leq 0)\right)\right] = 0$, com propriedades de consistência e normalidade assintótica estabelecidas em Newey e McFadden (1994). Firpo et al. (2022) generalizam esse framework para a estimação simultânea de múltiplos quantis com restrições paramétricas \textit{cross-quantile}. Até onde é do conhecimento do autor, esta é a primeira aplicação de GMM quantílico de equação única para analisar a função de reação de um banco central.
 
 Assim, foi modelado uma Regra de Taylor estendida, inercial e forward-looking, alinhada ao modelo semiestrutural do BCB^[Especificação original disponível em [Atualização dos modelos semiestruturais de pequeno porte](https://www.bcb.gov.br/content/ri/relatorioinflacao/202406/ri202406b12p.pdf).], incluindo hiato do produto e gap cambial. Foram utilizado dados mensais de 2006 a 2025 e a regra foi estimada nos quantis 0.25, 0.50 e 0.75, representando cenários de afrouxamento, normalidade e aperto monetário, respectivamente. A validade dos instrumentos é avaliada via Teste J de Hansen.
 
@@ -110,7 +110,6 @@ onde:
 Os parâmetros estruturais de interesse são $\theta_3$, $\theta_4$ e $\theta_5$, que medem as respostas de longo prazo. O termo $(1 - \theta_1 - \theta_2)$ pondera essas respostas conforme a velocidade de ajuste.
 
 A estimação utiliza a forma centrada em relação à âncora de longo prazo $i_t^{LR} = \overline{rr}_t^{trend} + \pi_t^{meta}$, o que impõe restrições teóricas e melhora as propriedades estatísticas da especificação, permitindo modelos os desvios em função dos desvios, o que além de ser mais elegante é computacionalmente melhor. A forma estimável é:
-
 $$
 \begin{aligned}
 (i_t - i_t^{LR}) = &\theta_1 (i_{t-1} - i_t^{LR}) + \theta_2 (i_{t-2} - i_t^{LR}) \\
@@ -131,7 +130,6 @@ A análise segue quatro estágios, cada qual corrigindo limitações do anterior
 A Regressão Quantílica - RQ estima parâmetros nos quantis $\tau \in {0.25, 0.50, 0.75}$, interpretados como cenários de afrouxamento, normalidade e aperto monetário. A RQ evidencia possíveis não-linearidades, mas não corrige endogeneidade, mantendo risco de viés.
 
 Foi utilizado GMM com os instrumentos:
-
 $$
 Z_t = \left\{1,\; i_{t-1},\; i_{t-2},\;
        (\pi_{t-1}^e - \pi_{t-1}^{meta}),\;
@@ -141,39 +139,34 @@ $$
 
 Esses instrumentos são defasagens das próprias variáveis, para serem exógenas e ainda correlacionadas com os regressores. A validade é avaliada pelo Teste J de Hansen. O GMM fornece estimativas consistentes para média condicional, mas não revela heterogeneidade ao longo da distribuição dos dados.
 
-O estimador central é o GMM Quantílico de Firpo et al. (2022), que combina regressão quantílica com GMM para obter estimativas quantílicas consistentes na presença de endogeneidade.
+O estimador central é o GMM Quantílico de equação única, que combina regressão quantílica e GMM para obter estimativas consistentes na presença de endogeneidade. O método baseia-se na condição de momento instrumental de Chernozhukov e Hansen (2006), na qual, para um dado quantil $\tau$, o parâmetro $\beta_\tau$ é identificado pela não correlação entre os instrumentos $Z_t$ e o erro quantílico. Firpo et al. (2022) estendem esse framework para a estimação conjunta de múltiplos quantis com restrições paramétricas \textit{cross-quantile}; neste trabalho, considera-se o caso $L = 1$, com estimação quantil a quantil dentro dessa família de estimadores.
 
 O erro quantílico é $u_{\tau,t} = (i_t - i_t^{LR}) - X_t'\beta_\tau$, e o quantil condicional satisfaz:
-
 $$
 P(u_{\tau,t} \le 0 \mid X_t) = \tau
 $$
 
 equivalente a:
-
 $$
 E[\tau - \mathbb{I}(u_{\tau,t} \le 0) \mid X_t] = 0
 $$
 
 Com instrumentos $Z_t$, obtém-se a condição de momento:
-
 $$
 E\left[Z_t \cdot \left(\tau - \mathbb{I}((i_t - i_t^{LR}) - X_t'\beta_\tau \le 0)\right)\right] = 0
 $$
 
 O estimador QGMM minimiza:
-
 $$
 \hat{\beta}*{\tau,QGMM} = \arg\min*{\beta} \left[ g_n(\beta)' W g_n(\beta) \right]
 $$
 
 onde:
-
 $$
 g_n(\beta) = \frac{1}{n} \sum_{t=1}^{n} Z_t \left( \tau - \mathbb{I}((i_t - i_t^{LR}) - X_t'\beta \le 0) \right)
 $$
 
-A matriz $W$ segue o procedimento de dois estágios de Hansen (1982), com variância-covariância estimada via *kernel* de Bartlett e largura de banda de Andrews (1991). A otimização usa Nelder–Mead e erros-padrão são obtidos por *bootstrap* em blocos com 2000 replicações.
+A matriz $W$ segue o procedimento de dois estágios seguindo Newey e McFadden (1994), com variância-covariância obtida via *kernel* de Bartlett e largura de banda de Andrews (1991). A otimização usa Nelder–Mead e erros-padrão são obtidos por *bootstrap* em blocos com 2000 replicações.
 
 Estimamos o QGMM para os quantis ${0.25, 0.50, 0.75}$ e para as três especificações, totalizando nove estimações. A validade dos instrumentos é verificada via estatística J de Hansen em cada quantil e modelo.
 
@@ -207,6 +200,7 @@ O teste de Chow aplicado à Selic identifica uma quebra estrutural em junho de 2
 #| echo: false
 #| label: tbl-ers
 #| tbl-cap: "Elliott-Rothenberg-Stock (ERS-DF-GLS). H0: série possui raiz unitária."
+#| fig-pos: "H" 
  
 library(urca)       # ur.ers()
 library(knitr)
@@ -266,12 +260,18 @@ kable(stationarity_results, format = "latex",
       linesep = "",
       align = c("l","c","c","c","c")) |> 
   kable_styling(
-    latex_options = c("HOLD_position", "scale_down"), # Ajuste às margens
+    latex_options = c("scale_down"), # Ajuste às margens
     font_size = 9 # Padronizado com as demais tabelas
   )
 ```
 
 A Tabela 2 complementa a análise ao descrever as condições macroeconômicas medianas associadas a cada regime monetário, definidos pelos quantis 0,25 e 0,75 do desvio da Selic em relação à âncora de longo prazo. Os contrastes são economicamente coerentes com o período amostral (2006-2025) e ajudam a ancorar a interpretação dos resultados quantílicos apresentados na Seção 5.
+
+O regime de afrouxamento ($\tau \leq 0{,}25$) corresponde a episódios em que a Selic operou abaixo da âncora de longo prazo, em um contexto de hiato do produto negativo e inflação baixa. Esse padrão é observado nos ciclos de corte de juros de 2009-2010 (pós-crise financeira global), 2011-2013 (expansão fiscal e redução dos juros sob Tombini) e 2017-2019 (recuperação gradual após a recessão de 2015-2016). Nesses períodos, a atividade econômica era a principal preocupação do Copom.
+
+O regime de normalidade ($0{,}25 < \tau < 0{,}75$) abrange a maior parte das reuniões do Copom, com Selic próxima à âncora de longo prazo, hiato modestamente negativo e inflação ao redor da meta. Nesse ambiente, a política monetária operou de forma mais inercial, com ajustes graduais e ausência de choques relevantes.
+
+O regime de aperto ($\tau \geq 0{,}75$) caracteriza episódios em que a Selic foi elevada acima da âncora de longo prazo, em um cenário de inflação pressionada e câmbio depreciado. Destacam-se 2015-2016 (crise fiscal e inflação persistentemente acima da meta), 2021-2023 (ciclo de alta pós-pandemia, com inflação próxima de 12\% no pico) e o início do ciclo de 2024-2025. Em todos esses casos, o BCB priorizou explicitamente a convergência da inflação à meta.
 
 ```{r}
 #| label: tbl-descritiva-regimes
@@ -279,6 +279,7 @@ A Tabela 2 complementa a análise ao descrever as condições macroeconômicas m
 #| message: false
 #| warning: false
 #| echo: false
+#| fig-pos: "H" 
  
 library(knitr)
 library(kableExtra)
@@ -320,7 +321,7 @@ kable(tab_desc, "latex",
                     "Gap de Inflação", "Hiato do Produto", "Gap Cambial"),
       align = c("l","c","c","c","c","c")) %>%
   kable_styling(
-    latex_options = c("HOLD_position", "scale_down"), # Ajuste às margens
+    latex_options = c("scale_down"), # Ajuste às margens
     font_size = 9 # Padronizado com as demais tabelas
   ) %>%
   footnote(
@@ -334,13 +335,7 @@ kable(tab_desc, "latex",
     threeparttable = TRUE
   )
 ```
- 
-O regime de afrouxamento ($\tau \leq 0{,}25$) corresponde a episódios em que a Selic operou abaixo da âncora de longo prazo, com hiato do produto negativo e gap de inflação próximo de zero ou negativo. Esse perfil é consistente com os ciclos de corte de juros de 2009-2010 (pós-crise financeira global), 2011-2013 (expansão fiscal e queda dos juros sob Tombini) e 2017-2019 (recuperação lenta após a recessão de 2015-2016). Nesses períodos, a Selic esteve frequentemente abaixo do nível neutro estimado pelo BCB, e a atividade econômica era o principal ponto de atenção do Copom.
- 
-O regime de normalidade ($0{,}25 < \tau < 0{,}75$) captura a maioria das reuniões do Copom, com Selic próxima à âncora, hiato modestamente negativo e inflação próxima da meta. É nesse regime que a política monetária opera de forma mais inercial, com ajustes graduais e ausência de choques expressivos.
- 
-O regime de aperto ($\tau \geq 0{,}75$) caracteriza episódios em que a Selic foi elevada substancialmente acima da âncora de longo prazo, com gap de inflação positivo e câmbio depreciado. Os principais episódios enquadrados aqui são 2015-2016 (crise fiscal e inflação persistente acima da meta), 2021-2023 (ciclo de alta pós-pandemia, com inflação de 12\% ao pico) e o início do ciclo de 2024-2025. Em todos esses casos, o BCB comunicou explicitamente a prioridade de convergência da inflação à meta, em detrimento de considerações de curto prazo sobre atividade.
- 
+
 Esses contrastes entre regimes fornecem o contexto econômico necessário para interpretar a  heterogeneidade dos parâmetros estruturais estimados na próxima seção.
 
 # Resultados
@@ -353,6 +348,7 @@ A Tabela 3 apresenta a estatística J de Hansen para todas as especificações G
 #| echo: false
 #| message: false
 #| warning: false
+#| fig-pos: "H" 
 
 library(knitr)
 library(kableExtra)
@@ -378,7 +374,7 @@ kable(df_hansen, "latex",
       col.names = c("Modelo", "Estatística J", "GL", "P-Valor"),
       align = c("l", "c", "c", "c")) %>% 
   kable_styling(
-    latex_options = c("HOLD_position", "scale_down"), 
+    latex_options = c("scale_down"), 
     font_size = 9 # Padronizado com as tabelas anteriores
   ) %>%
   # Agrupamento visual: Espaço após GMM, QGMM M1 e QGMM M2

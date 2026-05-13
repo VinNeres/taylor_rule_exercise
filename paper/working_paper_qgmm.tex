@@ -288,11 +288,19 @@ economia, ou sua função de reação se altera entre cenários de aperto,
 normalidade e afrouxamento?
 
 Para responder a essa questão, este artigo utiliza o GMM Quantílico -
-QGMM, proposto por Firpo et al.~(2022), que permite estimar coeficientes
-quantílicos na presença de endogeneidade. O método combina a robustez do
-GMM com a flexibilidade da regressão quantílica, constituindo, até onde
-sabe-se, a primeira aplicação do QGMM para analisar a função de reação
-de um banco central.
+QGMM, estimador que combina a robustez do GMM com a flexibilidade da
+regressão quantílica para produzir estimativas quantílicas consistentes
+na presença de endogeneidade. O método fundamenta-se nas condições de
+momento de Chernozhukov e Hansen (2006), que demonstram que o estimador
+de regressão quantílica instrumental é assintoticamente equivalente a um
+estimador GMM baseado na condição
+\(E\left[Z_t\left(\tau - \mathbb{1}((i_t - i_t^{LR}) - X_t'\beta_\tau \leq 0)\right)\right] = 0\),
+com propriedades de consistência e normalidade assintótica estabelecidas
+em Newey e McFadden (1994). Firpo et al.~(2022) generalizam esse
+framework para a estimação simultânea de múltiplos quantis com
+restrições paramétricas \textit{cross-quantile}. Até onde é do
+conhecimento do autor, esta é a primeira aplicação de GMM quantílico de
+equação única para analisar a função de reação de um banco central.
 
 Assim, foi modelado uma Regra de Taylor estendida, inercial e
 forward-looking, alinhada ao modelo semiestrutural do BCB\footnote{Especificação
@@ -438,9 +446,7 @@ A estimação utiliza a forma centrada em relação à âncora de longo prazo
 restrições teóricas e melhora as propriedades estatísticas da
 especificação, permitindo modelos os desvios em função dos desvios, o
 que além de ser mais elegante é computacionalmente melhor. A forma
-estimável é:
-
-\[
+estimável é: \[
 \begin{aligned}
 (i_t - i_t^{LR}) = &\theta_1 (i_{t-1} - i_t^{LR}) + \theta_2 (i_{t-2} - i_t^{LR}) \\
 &+ \underbrace{(1-\theta_1-\theta_2)\theta_3}_{\gamma_\pi} (\pi_{t}^e - \pi_t^{meta}) \\
@@ -473,9 +479,7 @@ A Regressão Quantílica - RQ estima parâmetros nos quantis
 afrouxamento, normalidade e aperto monetário. A RQ evidencia possíveis
 não-linearidades, mas não corrige endogeneidade, mantendo risco de viés.
 
-Foi utilizado GMM com os instrumentos:
-
-\[
+Foi utilizado GMM com os instrumentos: \[
 Z_t = \left\{1,\; i_{t-1},\; i_{t-2},\;
        (\pi_{t-1}^e - \pi_{t-1}^{meta}),\;
        (\pi_{t-2}^e - \pi_{t-2}^{meta}),\;
@@ -488,46 +492,43 @@ avaliada pelo Teste J de Hansen. O GMM fornece estimativas consistentes
 para média condicional, mas não revela heterogeneidade ao longo da
 distribuição dos dados.
 
-O estimador central é o GMM Quantílico de Firpo et al.~(2022), que
-combina regressão quantílica com GMM para obter estimativas quantílicas
-consistentes na presença de endogeneidade.
+O estimador central é o GMM Quantílico de equação única, que combina
+regressão quantílica e GMM para obter estimativas consistentes na
+presença de endogeneidade. O método baseia-se na condição de momento
+instrumental de Chernozhukov e Hansen (2006), na qual, para um dado
+quantil \(\tau\), o parâmetro \(\beta_\tau\) é identificado pela não
+correlação entre os instrumentos \(Z_t\) e o erro quantílico. Firpo et
+al.~(2022) estendem esse framework para a estimação conjunta de
+múltiplos quantis com restrições paramétricas \textit{cross-quantile};
+neste trabalho, considera-se o caso \(L = 1\), com estimação quantil a
+quantil dentro dessa família de estimadores.
 
 O erro quantílico é \(u_{\tau,t} = (i_t - i_t^{LR}) - X_t'\beta_\tau\),
-e o quantil condicional satisfaz:
-
-\[
+e o quantil condicional satisfaz: \[
 P(u_{\tau,t} \le 0 \mid X_t) = \tau
 \]
 
-equivalente a:
-
-\[
+equivalente a: \[
 E[\tau - \mathbb{I}(u_{\tau,t} \le 0) \mid X_t] = 0
 \]
 
-Com instrumentos \(Z_t\), obtém-se a condição de momento:
-
-\[
+Com instrumentos \(Z_t\), obtém-se a condição de momento: \[
 E\left[Z_t \cdot \left(\tau - \mathbb{I}((i_t - i_t^{LR}) - X_t'\beta_\tau \le 0)\right)\right] = 0
 \]
 
-O estimador QGMM minimiza:
-
-\[
+O estimador QGMM minimiza: \[
 \hat{\beta}*{\tau,QGMM} = \arg\min*{\beta} \left[ g_n(\beta)' W g_n(\beta) \right]
 \]
 
-onde:
-
-\[
+onde: \[
 g_n(\beta) = \frac{1}{n} \sum_{t=1}^{n} Z_t \left( \tau - \mathbb{I}((i_t - i_t^{LR}) - X_t'\beta \le 0) \right)
 \]
 
-A matriz \(W\) segue o procedimento de dois estágios de Hansen (1982),
-com variância-covariância estimada via \emph{kernel} de Bartlett e
-largura de banda de Andrews (1991). A otimização usa Nelder--Mead e
-erros-padrão são obtidos por \emph{bootstrap} em blocos com 2000
-replicações.
+A matriz \(W\) segue o procedimento de dois estágios seguindo Newey e
+McFadden (1994), com variância-covariância obtida via \emph{kernel} de
+Bartlett e largura de banda de Andrews (1991). A otimização usa
+Nelder--Mead e erros-padrão são obtidos por \emph{bootstrap} em blocos
+com 2000 replicações.
 
 Estimamos o QGMM para os quantis \({0.25, 0.50, 0.75}\) e para as três
 especificações, totalizando nove estimações. A validade dos instrumentos
@@ -633,6 +634,28 @@ longo prazo. Os contrastes são economicamente coerentes com o período
 amostral (2006-2025) e ajudam a ancorar a interpretação dos resultados
 quantílicos apresentados na Seção 5.
 
+O regime de afrouxamento (\(\tau \leq 0{,}25\)) corresponde a episódios
+em que a Selic operou abaixo da âncora de longo prazo, em um contexto de
+hiato do produto negativo e inflação baixa. Esse padrão é observado nos
+ciclos de corte de juros de 2009-2010 (pós-crise financeira global),
+2011-2013 (expansão fiscal e redução dos juros sob Tombini) e 2017-2019
+(recuperação gradual após a recessão de 2015-2016). Nesses períodos, a
+atividade econômica era a principal preocupação do Copom.
+
+O regime de normalidade (\(0{,}25 < \tau < 0{,}75\)) abrange a maior
+parte das reuniões do Copom, com Selic próxima à âncora de longo prazo,
+hiato modestamente negativo e inflação ao redor da meta. Nesse ambiente,
+a política monetária operou de forma mais inercial, com ajustes graduais
+e ausência de choques relevantes.
+
+O regime de aperto (\(\tau \geq 0{,}75\)) caracteriza episódios em que a
+Selic foi elevada acima da âncora de longo prazo, em um cenário de
+inflação pressionada e câmbio depreciado. Destacam-se 2015-2016 (crise
+fiscal e inflação persistentemente acima da meta), 2021-2023 (ciclo de
+alta pós-pandemia, com inflação próxima de 12\% no pico) e o início do
+ciclo de 2024-2025. Em todos esses casos, o BCB priorizou explicitamente
+a convergência da inflação à meta.
+
 \begin{table}
 
 \caption{\label{tbl-descritiva-regimes}Estatísticas das Condições
@@ -665,31 +688,6 @@ Aperto ($\tau \geq 0{,}75$) & 59 & 13.75 & 1.55 & -0.38 & 1.57\\
 }
 
 \end{table}%
-
-O regime de afrouxamento (\(\tau \leq 0{,}25\)) corresponde a episódios
-em que a Selic operou abaixo da âncora de longo prazo, com hiato do
-produto negativo e gap de inflação próximo de zero ou negativo. Esse
-perfil é consistente com os ciclos de corte de juros de 2009-2010
-(pós-crise financeira global), 2011-2013 (expansão fiscal e queda dos
-juros sob Tombini) e 2017-2019 (recuperação lenta após a recessão de
-2015-2016). Nesses períodos, a Selic esteve frequentemente abaixo do
-nível neutro estimado pelo BCB, e a atividade econômica era o principal
-ponto de atenção do Copom.
-
-O regime de normalidade (\(0{,}25 < \tau < 0{,}75\)) captura a maioria
-das reuniões do Copom, com Selic próxima à âncora, hiato modestamente
-negativo e inflação próxima da meta. É nesse regime que a política
-monetária opera de forma mais inercial, com ajustes graduais e ausência
-de choques expressivos.
-
-O regime de aperto (\(\tau \geq 0{,}75\)) caracteriza episódios em que a
-Selic foi elevada substancialmente acima da âncora de longo prazo, com
-gap de inflação positivo e câmbio depreciado. Os principais episódios
-enquadrados aqui são 2015-2016 (crise fiscal e inflação persistente
-acima da meta), 2021-2023 (ciclo de alta pós-pandemia, com inflação de
-12\% ao pico) e o início do ciclo de 2024-2025. Em todos esses casos, o
-BCB comunicou explicitamente a prioridade de convergência da inflação à
-meta, em detrimento de considerações de curto prazo sobre atividade.
 
 Esses contrastes entre regimes fornecem o contexto econômico necessário
 para interpretar a heterogeneidade dos parâmetros estruturais estimados
@@ -1126,6 +1124,12 @@ Carvalho, Fabrı́cio de Azevedo, e Maurı́cio S. Bugarin. 2006. {``Inflation
 expectations in Latin America: the role of inertia and of the exchange
 rate pass-through''}. \emph{Economía (LACEA)} 6 (2): 101--38.
 
+\bibitem[\citeproctext]{ref-chernozhukov2006}
+Chernozhukov, Victor, e Christian Hansen. 2006. {``Instrumental Quantile
+Regression Inference for Structural and Treatment Effect Models''}.
+\emph{Journal of Econometrics} 132 (2): 491--525.
+\url{https://doi.org/10.1016/j.jeconom.2005.02.009}.
+
 \bibitem[\citeproctext]{ref-clarida2000}
 Clarida, Richard, Jordi Galı́, e Mark Gertler. 2000. {``Monetary policy
 rules and macroeconomic stability: evidence and some theory''}.
@@ -1163,6 +1167,11 @@ Koenker, Roger, e Gilbert Bassett Jr. 1978. {``Regression quantiles''}.
 Koenker, Roger, e Kevin F. Hallock. 2001. {``Quantile regression''}.
 \emph{Journal of Economic Perspectives} 15 (4): 143--56.
 
+\bibitem[\citeproctext]{ref-komunjer2005}
+Komunjer, Ivana. 2005. {``Quasi-Maximum Likelihood Estimation for
+Conditional Quantiles''}. \emph{Journal of Econometrics} 128 (1):
+137--64. \url{https://doi.org/10.1016/j.jeconom.2004.08.010}.
+
 \bibitem[\citeproctext]{ref-luporini2015}
 Luporini, Viviane. 2015. {``The monetary policy of the Central Bank of
 Brazil''}. \emph{Brazilian Political Science Review} 9 (1): 72--91.
@@ -1181,6 +1190,12 @@ rea{ç}{ã}o do BCB (2000-2007)''}. \emph{IPEA Discussion Paper}, n. 1351.
 \bibitem[\citeproctext]{ref-mohanty2014}
 Mohanty, Madhusudan S. 2014. {``The transmission of unconventional
 monetary policy to the emerging markets''}. \emph{BIS Papers} 78: 1--24.
+
+\bibitem[\citeproctext]{ref-newey1994}
+Newey, Whitney K., e Daniel L. McFadden. 1994. {``Large Sample
+Estimation and Hypothesis Testing''}. Em \emph{Handbook of
+Econometrics}, organizado por Robert F. Engle e Daniel L. McFadden, v.
+4. Elsevier Science.
 
 \bibitem[\citeproctext]{ref-salgado2005}
 Salgado, Marcelo JS, Márcio GP Garcia, e Marcelo C. Medeiros. 2005.
