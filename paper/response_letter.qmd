@@ -1,0 +1,127 @@
+---
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    fontsize: 12pt
+    number-sections: false
+    toc: false
+    keep-tex: true
+    latex_engine: xelatex
+    tbl-cap-location: top
+    fig-cap-location: top
+    geometry: 
+      - left = 2.5cm
+      - right = 2.5cm
+      - top = 2.5cm
+      - bottom = 2.5cm
+    include-in-header: 
+      text: |
+        \usepackage[utf8]{inputenc}
+        \usepackage{booktabs}
+        \usepackage{caption}
+        \usepackage{threeparttable}
+        \usepackage{float}
+        \usepackage{indentfirst}
+        \setlength{\parindent}{1.3cm}
+        \usepackage{setspace}
+        \doublespacing
+bibencoding: utf8
+nocite: '@*'
+lang: pt-BR
+---
+
+# Carta de Resposta aos Revisores
+
+\noindent
+**Para:** Marcos Yamada Nakaguma, Editor, *Brazilian Review of Econometrics - BRE*
+
+\noindent
+**De:** Vinícius Neres da Conceição
+
+\noindent
+**Data:** 15 de maio de 2026
+
+\noindent
+**Manuscrito:** Não-Linearidades na Função de Reação do Banco Central do Brasil: Uma Análise via GMM Quantílico
+
+\
+\noindent
+Prezado Editor Marcos Yamada Nakaguma e Prezado(a) Parecerista,
+
+Gostaria de agradecer imensamente o tempo dedicado à leitura do meu manuscrito, além do esforço empregado para elaborar os comentários e as sugestões. As observações do(a) parecerista foram muito importantes para aprimorar a clareza, o entendimento, o método e a profundidade da discussão econômica do artigo. 
+
+Nesta versão revisada, enderecei rigorosamente os pontos levantados. Abaixo, detalho as modificações realizadas em resposta a cada comentário (reproduzidos em itálico).
+
+Adicionalmente, aproveitei a oportunidade desta revisão para realizar um refinamento na fundamentação teórica do estimador, o qual detalho a seguir.
+
+{{< pagebreak >}}
+
+## Nota Metodológica Adicional
+
+Durante o processo de revisão e reestruturação das inferências estatísticas, realizei um refinamento na precisão bibliográfica do estimador utilizado (Seção 3.2). Esclareço no texto revisado que o estimador aplicado é o GMM Quantílico de equação única, fundamentado nas condições de momento de Chernozhukov & Hansen (2006) e com teoria assintótica baseada em Newey & McFadden (1994). 
+
+A referência a Firpo et al. (2022), anteriormente citada como a origem direta do método, foi reposicionada corretamente no texto como a generalização mais recente dessa família de estimadores para o caso de múltiplos quantis simultâneos com restrições *cross-quantile* (caso $L-1$). Como o presente trabalho opera no caso $L=1$ (estimação quantil a quantil), a ancoragem em Chernozhukov & Hansen (2006) reflete com exatidão a estrutura matemática implementada. Ressalto que esse ajuste é estritamente de posicionamento na literatura e **não altera em nada os resultados, coeficientes ou a validade da inferência** apresentados no artigo.
+
+{{< pagebreak >}}
+
+## Respostas aos Comentários do Parecerista
+
+\noindent
+**Comentário 1:** *A apresentação e discussão da Tabela 4 estão extremamente confusas; não fica claro ao leitor o que está sendo reportado exatamente, especialmente nas duas últimas colunas. Neste sentido, sugiro que a Tabela 4 seja reestruturada, seguindo um padrão mais claro, possivelmente reportando os modelos RQ P25 P50 e P75, em ordem, e depois os modelos QGMM P25, P50 e P75. Também é importante sinalizar a significância estatística de todas as estimativas reportadas. Se necessário, por questão de espaço, sugiro separar a apresentação em duas tabelas, uma para cada modelo, RQ e QGMM.*
+
+\noindent
+**Resposta:** Concordo plenamente. A antiga Tabela 4 foi desmembrada conforme a sugestão, dando lugar à Tabela 5 (Regressão Quantílica - RQ) e Tabela 6 (GMM Quantílico - QGMM). Em ambas, os modelos (M1, M2 e M3) estão dispostos nas colunas, com os respectivos quantis (P25, P50 e P75) agrupados de forma lógica e sequencial. 
+
+\noindent
+Para atender à exigência de reportar a significância estatística em todas as estimativas, usei Método Delta (*Delta Method*) para recuperar os erros-padrão e os *p-valores* diretamente para os parâmetros estruturais ($\theta$), propagando a incerteza da forma reduzida. Para o QGMM, utilizei a matriz de covariância assintótica *sandwich* do estimador de dois passos; para a RQ, utilizei a matriz de covariância baseada na *sparsity function*. Agora, todas as células das tabelas contêm o coeficiente estrutural, os asteriscos de significância e o erro-padrão entre parênteses.
+
+\noindent
+**Comentário 2:** *De forma relacionada ao comentário anterior, os valores reportados na discussão por quantil nas páginas 12 e 13 não têm correspondência clara com es estimativas reportadas na Tabela 4. Por exemplo, o autor menciona, para o quantil 0,25, que "a resposta à inflação é de 4,546", porém este número não pode ser encontrado em nenhum lugar na Tabela 4. Esta discussão precisa ser cuidadosamente revisada.*
+
+\noindent
+**Resposta:** Peço desculpas por este erro, que foi fruto de um resquício de uma versão anterior do código no corpo do texto. A eção 5.2 foi integralmente reescrita. Todos os valores citados no texto foram rigorosamente revisados e agora correspondem com exatidão às estimativas reportadas nas novas Tabelas 5 e 6 (focando na especificação principal, QGMM M3).
+
+\noindent
+**Comentário 3:** *Similarmente, o autor menciona, para o quantil 0,75, que algumas estimativas "deixam de ser significantes", porém a significância estatística dos coeficientes não é reportada para os quantis 0,25 e 0,75.*
+
+\noindent
+**Resposta:** Este ponto foi totalmente solucionado em conjunto com o Comentário 1. Com a aplicação do *Delta Method* para todos os quantis, a perda de significância do hiato e do câmbio no quantil 0,75 (regime de aperto) agora é visível e estatisticamente fundamentada na Tabela 6, corroborando a afirmação feita no texto sobre o comportamento unidimensional do Banco Central neste regime.
+
+\noindent
+**Comentário 4:** *De forma geral, os resultados da seção 5.2 precisam ser discutidos de forma mais detalhada e aprofundada.*
+
+\noindent
+**Resposta:** A Seção 5.2 foi reescrita e reestruturada. Inicio a partir da apresentação dos resultados das estimações quantílicas e em seguida abordo a comparação entre os dois métodos utilizados. Então, a Interpretação Econômica dos resultados é trazida, e com o suporte do *backgound* econômico dos regimes (interagindo com a solicitação do **Comentário 5**), detalhando o suporte empírico regime a regime. 
+
+\noindent
+Além disso, uma discussão técnica e econômica crucial sobre o quantil mediano (P50) foi incroporada ao texto, explicando que a ausência de significância dos fundamentos na mediana não é uma anomalia, mas sim o reflexo de uma "raiz unitária local". Em períodos de normalidade, a inércia da política monetária ($\theta_1 + \theta_2$) aproxima-se de 1, o que domina a identificação dos parâmetros estruturais de resposta. Isso fortalece a tese central do artigo de que regras lineares falham em capturar a dinâmica do BCB, pois a identificação clara das respostas aos fundamentos só emerge nas caudas da distribuição.
+
+\noindent
+**Comentário 5:** *Finalmente, para contextualizar os resultados encontrados, seria extremamente útil reportar -- possivelmente na Seção 4 -- descritivas para as condições macroeconômicas (média ou mediana do hiato, inflação, gap da inflação e gap cambial) para os quantis 0,25, 0,50 e 0,75 do outcome (Selic).*
+
+\noindent
+**Resposta:** Faz muito sentido, pois ancora os resultados econométricos na realidade histórica. Assim, inseri a Tabela 2 na Seção 4, reportando as medianas da Selic, do *gap* de inflação, do hiato do produto e do *gap* cambial para cada um dos três regimes (afrouxamento, normalidade e aperto). 
+
+\noindent
+Adicionalmente, também incluí uma contextualização histórica, demonstrando que os quantis não são abstrações estatísticas: o P25 captura os ciclos de corte (ex: 2017-2019), enquanto o P75 reflete os choques inflacionários severos (ex: 2015-2016 e 2021-2023). Essa adição enriqueceu a narrativa do artigo.
+
+\noindent
+**Comentário 6:** *Revisar o uso de chaves "{" e "}" na seção 3.2, elas foram omitidas no texto.*
+
+\noindent
+**Resposta:** O erro de compilação do LaTeX foi corrigido. As chaves agora aparecem corretamente no texto da Seção 3.2.
+
+\noindent
+**Comentário 7:** *Na pg. 11, lê-se que "o gap cambial é significativo apenas no modelo completo", porém o gap cambial entra *apenas no modelo completo*.*
+
+\noindent
+**Resposta:** A frase gerava ambiguidade e foi corrigida. O texto, agora na página 12, lê-se: *"Já o gap cambial ($\theta_5$), incluído exclusivamente no Modelo 3, apresenta coeficiente de 0,165 e é significativo a 5%..."*.
+
+{{< pagebreak >}}
+
+Reitero os agradecimentos pelas contribuições, que sem dúvida elevaram a qualidade do trabalho. Espero que a versão revisada atenda plenamente às expectativas da *Brazilian Review of Econometrics* e fico à disposição para quaisquer esclarecimentos adicionais.
+
+Cordialmente,
+
+Vinícius Neres da Conceição.

@@ -1,0 +1,372 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  brazilian,
+  12pt,
+  a4paper,
+]{article}
+\usepackage{xcolor}
+\usepackage[left = 2.5cm,right = 2.5cm,top = 2.5cm,bottom =
+2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+\ifLuaTeX
+\usepackage[bidi=basic,shorthands=off]{babel}
+\else
+\usepackage[bidi=default,shorthands=off]{babel}
+\fi
+\ifLuaTeX
+  \usepackage{selnolig} % disable illegal ligatures
+\fi
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{threeparttable}
+\usepackage{float}
+\usepackage{indentfirst}
+\setlength{\parindent}{1.3cm}
+\usepackage{setspace}
+\doublespacing
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Índice}
+\else
+  \newcommand\contentsname{Índice}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{Lista de Figuras}
+\else
+  \newcommand\listfigurename{Lista de Figuras}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{Lista de Tabelas}
+\else
+  \newcommand\listtablename{Lista de Tabelas}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figura}
+\else
+  \newcommand\figurename{Figura}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Tabela}
+\else
+  \newcommand\tablename{Tabela}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listagem}
+\newcommand*\listoflistings{\listof{codelisting}{Lista de Listagens}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdflang={pt-BR},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\author{}
+\date{}
+\begin{document}
+
+
+\section{Carta de Resposta aos
+Revisores}\label{carta-de-resposta-aos-revisores}
+
+\noindent \textbf{Para:} Marcos Yamada Nakaguma, Editor, \emph{Brazilian
+Review of Econometrics - BRE}
+
+\noindent \textbf{De:} Vinícius Neres da Conceição
+
+\noindent \textbf{Data:} 15 de maio de 2026
+
+\noindent \textbf{Manuscrito:} Não-Linearidades na Função de Reação do
+Banco Central do Brasil: Uma Análise via GMM Quantílico
+
+\hfill\break
+\noindent Prezado Editor Marcos Yamada Nakaguma e Prezado(a)
+Parecerista,
+
+Gostaria de agradecer imensamente o tempo dedicado à leitura do meu
+manuscrito, além do esforço empregado para elaborar os comentários e as
+sugestões. As observações do(a) parecerista foram muito importantes para
+aprimorar a clareza, o entendimento, o método e a profundidade da
+discussão econômica do artigo.
+
+Nesta versão revisada, enderecei rigorosamente os pontos levantados.
+Abaixo, detalho as modificações realizadas em resposta a cada comentário
+(reproduzidos em itálico).
+
+Adicionalmente, aproveitei a oportunidade desta revisão para realizar um
+refinamento na fundamentação teórica do estimador, o qual detalho a
+seguir.
+
+\newpage{}
+
+\subsection{Nota Metodológica
+Adicional}\label{nota-metodoluxf3gica-adicional}
+
+Durante o processo de revisão e reestruturação das inferências
+estatísticas, realizei um refinamento na precisão bibliográfica do
+estimador utilizado (Seção 3.2). Esclareço no texto revisado que o
+estimador aplicado é o GMM Quantílico de equação única, fundamentado nas
+condições de momento de Chernozhukov \& Hansen (2006) e com teoria
+assintótica baseada em Newey \& McFadden (1994).
+
+A referência a Firpo et al.~(2022), anteriormente citada como a origem
+direta do método, foi reposicionada corretamente no texto como a
+generalização mais recente dessa família de estimadores para o caso de
+múltiplos quantis simultâneos com restrições \emph{cross-quantile} (caso
+\(L-1\)). Como o presente trabalho opera no caso \(L=1\) (estimação
+quantil a quantil), a ancoragem em Chernozhukov \& Hansen (2006) reflete
+com exatidão a estrutura matemática implementada. Ressalto que esse
+ajuste é estritamente de posicionamento na literatura e \textbf{não
+altera em nada os resultados, coeficientes ou a validade da inferência}
+apresentados no artigo.
+
+\newpage{}
+
+\subsection{Respostas aos Comentários do
+Parecerista}\label{respostas-aos-comentuxe1rios-do-parecerista}
+
+\noindent \textbf{Comentário 1:} \emph{A apresentação e discussão da
+Tabela 4 estão extremamente confusas; não fica claro ao leitor o que
+está sendo reportado exatamente, especialmente nas duas últimas colunas.
+Neste sentido, sugiro que a Tabela 4 seja reestruturada, seguindo um
+padrão mais claro, possivelmente reportando os modelos RQ P25 P50 e P75,
+em ordem, e depois os modelos QGMM P25, P50 e P75. Também é importante
+sinalizar a significância estatística de todas as estimativas
+reportadas. Se necessário, por questão de espaço, sugiro separar a
+apresentação em duas tabelas, uma para cada modelo, RQ e QGMM.}
+
+\noindent \textbf{Resposta:} Concordo plenamente. A antiga Tabela 4 foi
+desmembrada conforme a sugestão, dando lugar à Tabela 5 (Regressão
+Quantílica - RQ) e Tabela 6 (GMM Quantílico - QGMM). Em ambas, os
+modelos (M1, M2 e M3) estão dispostos nas colunas, com os respectivos
+quantis (P25, P50 e P75) agrupados de forma lógica e sequencial.
+
+\noindent Para atender à exigência de reportar a significância
+estatística em todas as estimativas, usei Método Delta (\emph{Delta
+Method}) para recuperar os erros-padrão e os \emph{p-valores}
+diretamente para os parâmetros estruturais (\(\theta\)), propagando a
+incerteza da forma reduzida. Para o QGMM, utilizei a matriz de
+covariância assintótica \emph{sandwich} do estimador de dois passos;
+para a RQ, utilizei a matriz de covariância baseada na \emph{sparsity
+function}. Agora, todas as células das tabelas contêm o coeficiente
+estrutural, os asteriscos de significância e o erro-padrão entre
+parênteses.
+
+\noindent \textbf{Comentário 2:} \emph{De forma relacionada ao
+comentário anterior, os valores reportados na discussão por quantil nas
+páginas 12 e 13 não têm correspondência clara com es estimativas
+reportadas na Tabela 4. Por exemplo, o autor menciona, para o quantil
+0,25, que ``a resposta à inflação é de 4,546'', porém este número não
+pode ser encontrado em nenhum lugar na Tabela 4. Esta discussão precisa
+ser cuidadosamente revisada.}
+
+\noindent \textbf{Resposta:} Peço desculpas por este erro, que foi fruto
+de um resquício de uma versão anterior do código no corpo do texto. A
+eção 5.2 foi integralmente reescrita. Todos os valores citados no texto
+foram rigorosamente revisados e agora correspondem com exatidão às
+estimativas reportadas nas novas Tabelas 5 e 6 (focando na especificação
+principal, QGMM M3).
+
+\noindent \textbf{Comentário 3:} \emph{Similarmente, o autor menciona,
+para o quantil 0,75, que algumas estimativas ``deixam de ser
+significantes'', porém a significância estatística dos coeficientes não
+é reportada para os quantis 0,25 e 0,75.}
+
+\noindent \textbf{Resposta:} Este ponto foi totalmente solucionado em
+conjunto com o Comentário 1. Com a aplicação do \emph{Delta Method} para
+todos os quantis, a perda de significância do hiato e do câmbio no
+quantil 0,75 (regime de aperto) agora é visível e estatisticamente
+fundamentada na Tabela 6, corroborando a afirmação feita no texto sobre
+o comportamento unidimensional do Banco Central neste regime.
+
+\noindent \textbf{Comentário 4:} \emph{De forma geral, os resultados da
+seção 5.2 precisam ser discutidos de forma mais detalhada e
+aprofundada.}
+
+\noindent \textbf{Resposta:} A Seção 5.2 foi reescrita e reestruturada.
+Inicio a partir da apresentação dos resultados das estimações
+quantílicas e em seguida abordo a comparação entre os dois métodos
+utilizados. Então, a Interpretação Econômica dos resultados é trazida, e
+com o suporte do \emph{backgound} econômico dos regimes (interagindo com
+a solicitação do \textbf{Comentário 5}), detalhando o suporte empírico
+regime a regime.
+
+\noindent Além disso, uma discussão técnica e econômica crucial sobre o
+quantil mediano (P50) foi incroporada ao texto, explicando que a
+ausência de significância dos fundamentos na mediana não é uma anomalia,
+mas sim o reflexo de uma ``raiz unitária local''. Em períodos de
+normalidade, a inércia da política monetária (\(\theta_1 + \theta_2\))
+aproxima-se de 1, o que domina a identificação dos parâmetros
+estruturais de resposta. Isso fortalece a tese central do artigo de que
+regras lineares falham em capturar a dinâmica do BCB, pois a
+identificação clara das respostas aos fundamentos só emerge nas caudas
+da distribuição.
+
+\noindent \textbf{Comentário 5:} \emph{Finalmente, para contextualizar
+os resultados encontrados, seria extremamente útil reportar --
+possivelmente na Seção 4 -- descritivas para as condições
+macroeconômicas (média ou mediana do hiato, inflação, gap da inflação e
+gap cambial) para os quantis 0,25, 0,50 e 0,75 do outcome (Selic).}
+
+\noindent \textbf{Resposta:} Faz muito sentido, pois ancora os
+resultados econométricos na realidade histórica. Assim, inseri a Tabela
+2 na Seção 4, reportando as medianas da Selic, do \emph{gap} de
+inflação, do hiato do produto e do \emph{gap} cambial para cada um dos
+três regimes (afrouxamento, normalidade e aperto).
+
+\noindent Adicionalmente, também incluí uma contextualização histórica,
+demonstrando que os quantis não são abstrações estatísticas: o P25
+captura os ciclos de corte (ex: 2017-2019), enquanto o P75 reflete os
+choques inflacionários severos (ex: 2015-2016 e 2021-2023). Essa adição
+enriqueceu a narrativa do artigo.
+
+\noindent \textbf{Comentário 6:} \emph{Revisar o uso de chaves ``\{'' e
+``\}'' na seção 3.2, elas foram omitidas no texto.}
+
+\noindent \textbf{Resposta:} O erro de compilação do LaTeX foi
+corrigido. As chaves agora aparecem corretamente no texto da Seção 3.2.
+
+\noindent \textbf{Comentário 7:} \emph{Na pg. 11, lê-se que ``o gap
+cambial é significativo apenas no modelo completo'', porém o gap cambial
+entra }apenas no modelo completo\emph{.}
+
+\noindent \textbf{Resposta:} A frase gerava ambiguidade e foi corrigida.
+O texto, agora na página 12, lê-se: \emph{``Já o gap cambial
+(\(\theta_5\)), incluído exclusivamente no Modelo 3, apresenta
+coeficiente de 0,165 e é significativo a 5\%\ldots{}''}.
+
+\newpage{}
+
+Reitero os agradecimentos pelas contribuições, que sem dúvida elevaram a
+qualidade do trabalho. Espero que a versão revisada atenda plenamente às
+expectativas da \emph{Brazilian Review of Econometrics} e fico à
+disposição para quaisquer esclarecimentos adicionais.
+
+Cordialmente,
+
+Vinícius Neres da Conceição.
+
+
+
+
+\end{document}
