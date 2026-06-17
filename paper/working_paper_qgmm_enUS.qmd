@@ -1,5 +1,5 @@
 ---
-title: "Não-Linearidades na Função de Reação do Banco Central do Brasil: Uma Análise via GMM Quantílico"
+title: "Nonlinearities in the Reaction Function of the Central Bank of Brazil: A Quantile GMM Analysis"
 format:
   pdf:
     documentclass: article
@@ -32,14 +32,14 @@ bibliography: referencias.bib
 nocite: '@*'
 lang: en-US
 abstract: |
-  Este artigo investiga não-linearidades na função de reação do Banco Central do Brasil via GMM Quantílico, estimando uma Regra de Taylor estendida com dados mensais de 2006 a 2025. Os resultados revelam ativismo assimétrico: em regimes de afrouxamento, o BCB reage simultaneamente à inflação, ao hiato e ao câmbio; em regimes de aperto, adota postura de falcão assimétrico, priorizando exclusivamente o controle inflacionário. No regime de normalidade, a forte persistência autorregressiva domina a identificação dos parâmetros de resposta, evidência de gradualismo estrutural estado-dependente. Esses achados contradizem modelos lineares convencionais e têm implicações diretas para a previsibilidade da política monetária.
+  This paper investigates nonlinearities in the reaction function of the Central Bank of Brazil via Quantile GMM, estimating an extended Taylor Rule with monthly data from 2006 to 2025. The results reveal asymmetric activism: in easing regimes, the BCB responds simultaneously to inflation, the output gap, and the exchange rate; in tightening regimes, it adopts an asymmetric hawk stance, prioritizing inflation control exclusively. In the normal regime, strong autoregressive persistence dominates the identification of the response parameters, evidence of state-dependent structural gradualism. These findings contradict conventional linear models and carry direct implications for the predictability of monetary policy.
 ---
 
 \begingroup
 \
 \
 \noindent 
-**Palavras-chave: Regra de Taylor; Juros; Estimação Quantílica; Momentos Generalizados.**
+**Keywords: Taylor Rule; Interest Rates; Quantile Estimation; Generalized Method of Moments.**
 
 \noindent 
 **JEL: C13, C22, C54, E52, E58** 
@@ -171,91 +171,91 @@ The optimal weighting matrix $W$ is estimated in two steps following @newey1994,
 
 QGMM is estimated at quantiles $\{0.25, 0.50, 0.75\}$ across the three specifications, yielding nine estimations in total. Instrument validity is verified via Hansen's J-statistic for each quantile and model.
 
-# Dados e Análise Descritiva
+# Data and Descriptive Analysis
 
-## Fontes e Construção das Variáveis
+## Sources and Variable Construction
 
-Foram utilizados dados mensais de janeiro de 2006 a agosto de 2025, um total de 236 observações. O período inicial coincide com a consolidação do regime de metas e com a disponibilidade de expectativas Focus de longo histórico. Todas as séries foram obtidas via API do BCB/SGS.
+Monthly data from January 2006 to August 2025 are used, totaling 236 observations. The starting period coincides with the consolidation of the inflation targeting regime and with the availability of a long history of Focus survey expectations. All series were obtained via the BCB/SGS API.
 
-As variáveis são definidas como segue:
+The variables are defined as follows:
 
-* Taxa Selic Meta ($i_t$): série 432 em % a.a.;
-* Expectativa de Inflação ($\pi_t^e$): série 4515, mediana Focus para 12 meses à frente, em % a.a.;
-* Meta de Inflação ($\pi_t^{meta}$): série 13521, em % a.a.;
-* Hiato do Produto ($h_{t-1}$): componente cíclico do IBC-Br ex-agro, série 29608, em log, obtido via Filtro HP;
-* Gap Cambial ($z_{t-5}$): componente cíclico do log da taxa de câmbio nominal, série 1, via Filtro HP, com defasagem de 5 períodos;
-* Taxa Real Neutra ($\overline{rr}_t^{trend}$): tendência HP da taxa real *ex-ante* ($i_t - \pi_t^e$);
-* Âncora de Longo Prazo ($i_t^{LR}$): $\overline{rr}_t^{trend} + \pi_t^{meta}$.
+* Policy Rate ($i_t$): series 432, in % p.a.;
+* Inflation Expectations ($\pi_t^e$): series 4515, median Focus survey for 12 months ahead, in % p.a.;
+* Inflation Target ($\pi_t^{target}$): series 13521, in % p.a.;
+* Output Gap ($h_{t-1}$): cyclical component of the IBC-Br excluding agriculture, series 29608, in logs, obtained via HP filter;
+* Exchange Rate Gap ($z_{t-5}$): cyclical component of the log nominal exchange rate, series 1, via HP filter, lagged five periods;
+* Neutral Real Rate ($\overline{rr}_t^{trend}$): HP trend of the *ex-ante* real rate ($i_t - \pi_t^e$);
+* Long-Run Anchor ($i_t^{LR}$): $\overline{rr}_t^{trend} + \pi_t^{target}$.
 
-![Variáveis ao longo do tempo](graphs.pdf){width=100%}
+![Variables over time](graphs_us.pdf){width=100%}
 
-## Propriedades Estatísticas
+## Statistical Properties
 
-A Tabela 1 reporta os resultados do Teste ERS (DF-GLS) para raiz unitária. As séries em nível (log da atividade e log do câmbio) não rejeitam raiz unitária a 5%, enquanto suas versões em desvios são estacionárias. A Selic em nível rejeita raiz unitária a 10%, mas não a 5%, refletindo sua persistência. Esses resultados sustentam a modelagem em termos de desvios $(i_t - i_t^{LR})$, construída a partir de componentes estacionários.
+Table 1 reports the results of the ERS (DF-GLS) unit root test. The series in levels (log of activity and log of the exchange rate) fail to reject the unit root null at 5%, while their gap counterparts are stationary. The Selic rate in levels rejects the unit root null at 10% but not at 5%, reflecting its persistence. These results support the modeling strategy in terms of deviations $(i_t - i_t^{LR})$, constructed from stationary components.
 
-O teste de Chow aplicado à Selic identifica uma quebra estrutural em junho de 2017. A data coincide com o final de um ciclo de afrouxamento que levou a Selic a 7% a.a., o mínimo histórico até então. Embora não haja um evento discreto específico, a quebra sugere uma transição de regime, de juros estruturalmente altos (2006–2015) para patamares mais baixos (2017–2019). Essa evidência reforça a hipótese de não-linearidade na função de reação, motivando o uso do QGMM.
+The Chow test applied to the Selic rate identifies a structural break in June 2017. This date coincides with the end of an easing cycle that brought the Selic rate to 7% p.a., its historical low at the time. Although there is no specific discrete event behind it, the break suggests a regime transition, from structurally high interest rates (2006--2015) to lower levels (2017--2019). This evidence reinforces the hypothesis of nonlinearity in the reaction function, motivating the use of QGMM.
 
 \begin{table}[H]
-\caption{Teste Elliott-Rothenberg-Stock (ERS-DF-GLS)}
+\caption{Elliott-Rothenberg-Stock Test (ERS-DF-GLS)}
 \centering\begingroup\fontsize{9}{11}\selectfont
 
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
 \begin{threeparttable}
 \begin{tabular}{lcccc}
 \toprule
-Variável & Estatística & VC (1\%) & VC (5\%) & Conclusão\\
+Variable & Statistic & CV (1\%) & CV (5\%) & Conclusion\\
 \midrule
-Juros (Selic) & -2.737 & -3.48 & -2.89 & Rejeita H0 *\\
-Log Atividade & -1.383 & -3.48 & -2.89 & Não Rejeita H0\\
-Log Câmbio & -1.573 & -3.48 & -2.89 & Não Rejeita H0\\
-Gap de Inflação & -2.058 & -2.57 & -1.94 & Rejeita H0 **\\
-Hiato do Produto & -4.279 & -2.57 & -1.94 & Rejeita H0 ***\\
-Gap do Câmbio & -3.757 & -2.57 & -1.94 & Rejeita H0 ***\\
+Interest Rate (Selic) & -2.737 & -3.48 & -2.89 & Rejects H0 *\\
+Log Activity & -1.383 & -3.48 & -2.89 & Fails to Reject H0\\
+Log Exchange Rate & -1.573 & -3.48 & -2.89 & Fails to Reject H0\\
+Inflation Gap & -2.058 & -2.57 & -1.94 & Rejects H0 **\\
+Output Gap & -4.279 & -2.57 & -1.94 & Rejects H0 ***\\
+Exchange Rate Gap & -3.757 & -2.57 & -1.94 & Rejects H0 ***\\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
-\item \textit{Nota:} *** $p < 0{,}01$, ** $p < 0{,}05$, * $p < 0{,}10$.
-\item H0: A série possui raiz unitária.
-\item VC: Valores Críticos.
+\item \textit{Note:} *** $p < 0.01$, ** $p < 0.05$, * $p < 0.10$.
+\item H0: The series has a unit root.
+\item CV: Critical Values.
 \end{tablenotes}
 \end{threeparttable}}
 \endgroup{}
 \end{table}
 
-A Tabela 2 descreve as condições macroeconômicas medianas associadas a cada regime monetário, definidos pelos quantis 0,25 e 0,75 do desvio da Selic em relação à âncora de longo prazo. Os contrastes são economicamente coerentes com o período amostral e fornecem o contexto necessário para interpretar a heterogeneidade dos parâmetros estruturais estimados na Seção 5.
+Table 2 describes the median macroeconomic conditions associated with each monetary regime, defined by the 0.25 and 0.75 quantiles of the Selic deviation from the long-run anchor. The contrasts are economically coherent with the sample period and provide the context necessary to interpret the heterogeneity of the structural parameters estimated in Section 5.
 
 \begin{table}[H]
-\caption{Estatísticas das Condições Macroeconômicas por Regime Monetário}
+\caption{Macroeconomic Conditions by Monetary Regime}
 \centering\begingroup\fontsize{9}{11}\selectfont
 
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
 \begin{threeparttable}
 \begin{tabular}{lccccc}
 \toprule
-Regime & Obs. & Selic (\% a.a.) & Gap de Inflação & Hiato do Produto & Gap Cambial\\
+Regime & Obs. & Selic (\% p.a.) & Inflation Gap & Output Gap & Exchange Rate Gap\\
 \midrule
-Afrouxamento ($\tau \leq 0{,}25$) & 59 & 6.50 & -0.16 & 0.48 & -0.08\\
-Normalidade ($0{,}25 < \tau < 0{,}75$) & 118 & 11.00 & 0.62 & 1.02 & -5.60\\
-Aperto ($\tau \geq 0{,}75$) & 59 & 13.75 & 1.55 & -0.38 & 1.57\\
+Easing ($\tau \leq 0.25$) & 59 & 6.50 & -0.16 & 0.48 & -0.08\\
+Normal ($0.25 < \tau < 0.75$) & 118 & 11.00 & 0.62 & 1.02 & -5.60\\
+Tightening ($\tau \geq 0.75$) & 59 & 13.75 & 1.55 & -0.38 & 1.57\\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
-\item \textit{Nota:} 
-\item Regimes definidos pelos quantis 0,25 e 0,75 do desvio da Selic em relação à âncora de longo prazo ($i_t - i_t^{LR}$).
-\item Selic reportada em nível (desvio + âncora de longo prazo). Demais variáveis em desvio.
-\item Fonte: cálculos do autor.
+\item \textit{Note:} 
+\item Regimes defined by the 0.25 and 0.75 quantiles of the Selic deviation from the long-run anchor ($i_t - i_t^{LR}$).
+\item Selic reported in levels (deviation + long-run anchor). Remaining variables in deviations.
+\item Source: author's calculations.
 \end{tablenotes}
 \end{threeparttable}}
 \endgroup{}
 \end{table}
 
-O regime de afrouxamento ($\tau \leq 0{,}25$) corresponde a episódios em que a Selic operou abaixo da âncora de longo prazo, em um contexto de hiato do produto negativo e inflação baixa. Esse padrão é observado nos ciclos de corte de juros de 2009-2010 (pós-crise financeira global), 2011-2013 (expansão fiscal e redução dos juros sob Tombini) e 2017-2019 (recuperação gradual após a recessão de 2015-2016). Nesses períodos, a atividade econômica era a principal preocupação do Copom.
+The easing regime ($\tau \leq 0.25$) corresponds to episodes in which the Selic rate operated below the long-run anchor, in a context of contained inflation and a modest, positive median output gap (0.48). This pattern is observed in the interest rate cutting cycles of 2009--2010 (post-global financial crisis), 2011--2013 (fiscal expansion and rate reductions under Tombini), and 2017--2019 (gradual recovery following the 2015--2016 recession), periods in which economic activity was the Copom's primary concern, even though the median output gap in these episodes does not fully capture the depth of the most acute moments of each recession.
 
-O regime de normalidade ($0{,}25 < \tau < 0{,}75$) abrange a maior parte das reuniões do Copom, com Selic próxima à âncora de longo prazo, hiato modestamente negativo e inflação ao redor da meta. Nesse ambiente, a política monetária operou de forma mais inercial, com ajustes graduais e ausência de choques relevantes.
+The normal regime ($0.25 < \tau < 0.75$) encompasses most Copom meetings, with the Selic rate close to the long-run anchor and inflation around the target. The median output gap in this regime (1.02) is the highest among the three, reflecting that most of the sample corresponds to periods of normal economic operation, without the extremes of capacity over- or underutilization that characterize the adjacent regimes. In this environment, monetary policy operated more inertially, with gradual adjustments and the absence of relevant shocks.
 
-O regime de aperto ($\tau \geq 0{,}75$) caracteriza episódios em que a Selic foi elevada acima da âncora de longo prazo, em um cenário de inflação pressionada e câmbio depreciado. Destacam-se 2015-2016 (crise fiscal e inflação persistentemente acima da meta), 2021-2023 (ciclo de alta pós-pandemia, com inflação próxima de 12\% no pico) e o início do ciclo de 2024-2025. Em todos esses casos, o BCB priorizou explicitamente a convergência da inflação à meta.
+The tightening regime ($\tau \geq 0.75$) characterizes episodes in which the Selic rate was raised above the long-run anchor, in a scenario of strongly pressured inflation (median gap of 1.55) and a depreciated exchange rate (1.57). The median output gap is negative (-0.38), consistent with the stagflationary episodes that mark this regime --- notably 2015--2016 (fiscal crisis and inflation persistently above target, accompanied by simultaneous recession), 2021--2023 (post-pandemic tightening cycle, with inflation reaching close to 12% at its peak), and the onset of the 2024--2025 cycle. In all these cases, the BCB explicitly prioritized inflation convergence to the target, even amid weak economic activity.
 
-Esses contrastes entre regimes fornecem o contexto econômico necessário para interpretar a  heterogeneidade dos parâmetros estruturais estimados na próxima seção.
+These contrasts across regimes provide the economic context necessary to interpret the heterogeneity of the structural parameters estimated in the next section.
 
 # Results
 

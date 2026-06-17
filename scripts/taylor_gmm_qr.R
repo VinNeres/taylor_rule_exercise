@@ -322,10 +322,10 @@ dados_reg_adj <- dados_reg |>
 
 writexl::write_xlsx(dados_reg_adj, "data/dados_reg_att2.xlsx")
 
-dados_reg_adj <- readxl::read_xlsx("data/dados_reg_att_20260421.xlsx")
-dados_reg_adj <- dados_reg_adj[1:236,]
+dados_reg_adj <- readxl::read_xlsx("data/dados_reg_adj.xlsx")
+dados_reg_adj <- dados_reg_adj[1:236, ]
 ################################################################################
-  
+
 # ols_models -------------------------------------------------------------
 ## ols_model1_response_to_inflation_gap
 ols_model1 <- lm(
@@ -381,7 +381,11 @@ coeftest(ols_model2, vcov = NeweyWest(ols_model2))
 
 ## ols_model3_response_to_all_before_and_exchange_rate_gap
 ols_model3 <- lm(
-  juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1 + usdbrl_gap_lag5,
+  juros_gap ~ juros_gap_lag1 +
+    juros_gap_lag2 +
+    inf_gap +
+    hiato_ex_agro_lag1 +
+    usdbrl_gap_lag5,
   data = dados_reg_adj
 )
 summary(ols_model3)
@@ -583,7 +587,12 @@ summary(iv_model1, diagnostics = TRUE)
 ## gmm_model2_response_to_inflation_gap_and_output_gap
 gmm_model2 <- gmm(
   juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1,
-  ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3,
+  ~ juros_gap_lag1 +
+    juros_gap_lag2 +
+    inf_gap_lag1 +
+    inf_gap_lag2 +
+    hiato_ex_agro_lag2 +
+    hiato_ex_agro_lag3,
   data = dados_reg_adj
 )
 summary(gmm_model2)
@@ -684,13 +693,35 @@ summary(iv_model3, diagnostics = TRUE)
 
 # qr_gmm_models ----------------------------------------------------------
 formula_m1 <- juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap
-instruments_m1 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2
+instruments_m1 <- ~ juros_gap_lag1 +
+  juros_gap_lag2 +
+  inf_gap_lag1 +
+  inf_gap_lag2
 
-formula_m2 <- juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1
-instruments_m2 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3
+formula_m2 <- juros_gap ~ juros_gap_lag1 +
+  juros_gap_lag2 +
+  inf_gap +
+  hiato_ex_agro_lag1
+instruments_m2 <- ~ juros_gap_lag1 +
+  juros_gap_lag2 +
+  inf_gap_lag1 +
+  inf_gap_lag2 +
+  hiato_ex_agro_lag2 +
+  hiato_ex_agro_lag3
 
-formula_m3 <- juros_gap ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap + hiato_ex_agro_lag1 + usdbrl_gap_lag5
-instruments_m3 <- ~ juros_gap_lag1 + juros_gap_lag2 + inf_gap_lag1 + inf_gap_lag2 + hiato_ex_agro_lag2 + hiato_ex_agro_lag3 + usdbrl_gap_lag6 + usdbrl_gap_lag7
+formula_m3 <- juros_gap ~ juros_gap_lag1 +
+  juros_gap_lag2 +
+  inf_gap +
+  hiato_ex_agro_lag1 +
+  usdbrl_gap_lag5
+instruments_m3 <- ~ juros_gap_lag1 +
+  juros_gap_lag2 +
+  inf_gap_lag1 +
+  inf_gap_lag2 +
+  hiato_ex_agro_lag2 +
+  hiato_ex_agro_lag3 +
+  usdbrl_gap_lag6 +
+  usdbrl_gap_lag7
 
 gmm_qr_m125 <- gmm_qr(
   formula_m1,
