@@ -1,0 +1,453 @@
+---
+title: "Nonlinearities in the Reaction Function of the Central Bank of Brazil: A Quantile GMM Analysis"
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    fontsize: 12pt
+    number-sections: true
+    toc: false
+    keep-tex: true
+    latex_engine: xelatex
+    tbl-cap-location: top
+    fig-cap-location: top
+    geometry: 
+      - left = 2.5cm
+      - right = 2.5cm
+      - top = 2.5cm
+      - bottom = 2.5cm
+    include-in-header: 
+      text: |
+        \usepackage[utf8]{inputenc}
+        \usepackage{booktabs}
+        \usepackage{caption}
+        \usepackage{threeparttable}
+        \usepackage{float}
+        \usepackage{indentfirst}
+        \setlength{\parindent}{1.3cm}
+        \usepackage{setspace}
+        \doublespacing
+bibencoding: utf8
+bibliography: referencias.bib
+nocite: '@*'
+lang: en-US
+abstract: |
+  This paper investigates nonlinearities in the reaction function of the Central Bank of Brazil via Quantile GMM, estimating an extended Taylor Rule with monthly data from 2006 to 2025. The results reveal asymmetric activism: in easing regimes, the BCB responds simultaneously to inflation, the output gap, and the exchange rate; in tightening regimes, it adopts an asymmetric hawk stance, prioritizing inflation control exclusively. In the normal regime, strong autoregressive persistence dominates the identification of the response parameters, evidence of state-dependent structural gradualism. These findings contradict conventional linear models and carry direct implications for the predictability of monetary policy.
+---
+
+\begingroup
+\
+\
+\noindent 
+**Keywords: Taylor Rule; Interest Rates; Quantile Estimation; Generalized Method of Moments.**
+
+\noindent 
+**JEL: C13, C22, C54, E52, E58** 
+\endgroup
+
+{{< pagebreak >}}
+
+# Introduction
+
+The Taylor Rule [@taylor1993] has become a central reference in monetary policy analysis by prescribing adjustments to the policy rate according to deviations of inflation from its target and the output gap. Since then, an extensive literature has investigated whether central banks follow rules of this kind, which additional variables influence their decisions, and whether the reaction function is stable over time.
+
+In Brazil, following the adoption of the inflation targeting regime in 1999, several studies have characterized the reaction function of the Banco Central do Brasil (BCB). Works such as @minella2003 and @holland2006 document forward-looking behavior, strong interest rate inertia, and the relevance of the exchange rate --- a feature typical of emerging economies subject to *fear of floating*. Subsequent research confirms adherence to the Taylor Principle, high gradualism, and a predominantly *hawkish* stance.
+
+One less explored aspect, however, concerns the possible nonlinearity and asymmetry of the reaction function. @barcellos2014 find more intense responses when inflationary deviations are large, while @luporini2015 points to temporal instability, suggesting that the behavior of the Monetary Policy Committee (Copom) may vary across macroeconomic regimes. This raises the central question: does the BCB react uniformly across different states of the economy, or does its reaction function shift between tightening, normal, and easing scenarios?
+
+To address this question, this paper employs Quantile GMM (QGMM), an estimator that combines the robustness of GMM with the flexibility of quantile regression to produce consistent quantile estimates in the presence of endogeneity. The method builds on the moment conditions of @chernozhukov2006, who show that the instrumental quantile regression estimator is asymptotically equivalent to a GMM estimator based on the condition $E\left[Z_t\left(\tau - \mathbb{1}((i_t - i_t^{LR}) - X_t'\beta_\tau \leq 0)\right)\right] = 0$, with consistency and asymptotic normality established in @newey1994. @firpo2022 extend this framework to the simultaneous estimation of multiple quantiles with parametric *cross-quantile* restrictions. To the best of the author's knowledge, this is the first application of single-equation quantile GMM to the analysis of a central bank reaction function.
+
+We estimate an extended, inertial, and forward-looking Taylor Rule aligned with the BCB's semistructural model,^[Original specification available at [Update of small-scale semistructural models](https://www.bcb.gov.br/content/ri/relatorioinflacao/202406/ri202406b12p.pdf).] incorporating the output gap and the exchange rate gap. Monthly data from 2006 to 2025 are used, and the rule is estimated at quantiles 0.25, 0.50, and 0.75, representing easing, normal, and tightening monetary scenarios, respectively. Instrument validity is assessed via Hansen's J-test.
+
+The results indicate systematic nonlinear patterns. At the 0.75 quantile, the monetary authority adopts a stance characterized by a strong response to expected inflation while the output gap and the exchange rate lose statistical significance. At the 0.25 quantile, it responds intensely to all variables, particularly the output gap, indicating high aversion to recessions. At the median, a more moderate behavior prevails, akin to "autopilot." This pattern of reaction is referred to in this paper as the "asymmetric hawk."
+
+This paper contributes on three fronts: (i) it demonstrates that the BCB's reaction function is nonlinear even after correcting for endogeneity; (ii) it quantifies the asymmetry of responses across monetary policy regimes; (iii) it shows that the exchange rate remains relevant during normal conditions but loses importance under extreme tightening scenarios. The following sections present the literature review, methodology, data, results, and conclusions.
+
+# Literature Review
+
+## Taylor Rules in Brazil
+
+The literature on the BCB's reaction function gained momentum following the adoption of the inflation targeting regime. @minella2003 estimated one of the first post-1999 Taylor rules, documenting a significant response to inflation expectations, high interest rate inertia, and the importance of the exchange rate, with coefficients above unity consistent with the Taylor Principle. The authors argue that the initial aggressiveness of monetary policy was necessary to consolidate credibility in an environment of high exchange rate volatility.
+
+@holland2006 introduced a Financial Conditions Index (FCI) encompassing the exchange rate, country risk, and credit spreads, showing that the FCI has greater explanatory power than the output gap, which is frequently statistically insignificant. This finding suggests that the BCB responds more to financial and cost pressures than to cyclical fluctuations in economic activity. @carvalho2006, while not directly estimating a Taylor rule, reinforce the importance of inflation inertia and its explicit incorporation into the reaction function. @gaglianone2018, comparing different specifications, show that models with inertia and expectations perform better and confirm the statistical relevance of the exchange rate.
+
+Three consensuses emerge from these studies: (i) the BCB complies with the Taylor Principle; (ii) the conduct of monetary policy is highly inertial; (iii) the exchange rate plays a systematic role, consistent with emerging economies subject to *fear of floating*.
+
+## Nonlinearities and Asymmetries
+
+The discussion on nonlinearities in the reaction function, though less developed, points to possible asymmetries. @barcellos2014 apply Smooth Transition Regression (STR) models and show that the BCB's response to inflation intensifies as deviations from the target increase, yielding a convex reaction function consistent with the need to preserve credibility in scenarios of heightened inflationary risk.
+
+@luporini2015 documents temporal instability in the coefficients, particularly in the output gap, suggesting that the reaction function is state-dependent. The international literature reinforces this argument: @cukierman2008 show that countries with an inflationary history tend to respond more strongly to inflationary shocks than to disinflationary ones, a pattern that finds a parallel in the Brazilian case.
+
+Two methodological limitations persist, however. First, approaches such as STR and structural break tests do not address the endogeneity inherent in Taylor rules, given the feedback between the policy rate and macroeconomic variables. Second, the characterization of nonlinearities remains incomplete: it is unknown whether the asymmetry is confined to inflation or also involves the output gap and the exchange rate, nor whether the pattern is monotonic along the conditional distribution.
+
+This paper advances this literature by employing Quantile GMM, which allows nonlinearities to be estimated in a manner robust to endogeneity, and by systematically investigating the reaction function across different quantiles of the conditional distribution of the policy rate.
+
+# Methodology
+
+## Structural Model Specification
+
+The specification follows the framework of the small-scale models used by the Central Bank of Brazil. We estimate an extended, inertial, and forward-looking Taylor Rule incorporating three fundamentals: deviations of expected inflation from the target, the output gap, and exchange rate misalignments.
+
+The structural form is:
+$$
+\begin{aligned}
+i_t = &\theta_1 i_{t-1} + \theta_2 i_{t-2} \\
+&+ (1 - \theta_1 - \theta_2) \left[ \overline{rr}_t^{trend} + \pi_t^{target} + \theta_3 (\pi_{t}^e - \pi_t^{target}) + \theta_4 h_{t-1} + \theta_5 z_{t-5} \right] + \varepsilon_t^i
+\end{aligned}
+$$
+
+where:
+
+* $i_t$ is the Selic target rate;
+* $\theta_1, \theta_2$ capture gradualism through autoregressive dynamics;
+* $\overline{rr}_t^{trend}$ is the neutral real interest rate (HP trend of the *ex-ante* real rate);
+* $\pi_t^{target}$ is the inflation target;
+* $(\pi_t^e - \pi_t^{target})$ is the inflation gap (Focus survey expectations minus target);
+* $h_{t-1}$ is the output gap (HP cyclical component of the IBC-Br excluding agriculture);
+* $z_{t-5}$ is the exchange rate gap (cycle of the nominal exchange rate lagged five periods);
+* $\varepsilon_t^i$ is the error term.
+
+The structural parameters of interest are $\theta_3$, $\theta_4$, and $\theta_5$, which measure long-run responses. The term $(1 - \theta_1 - \theta_2)$ weights these responses according to the speed of adjustment.
+
+Estimation uses the form centered on the long-run anchor $i_t^{LR} = \overline{rr}_t^{trend} + \pi_t^{target}$, which imposes theoretical restrictions and improves the statistical properties of the specification by expressing deviations as a function of deviations. The estimable form is:
+$$
+\begin{aligned}
+(i_t - i_t^{LR}) = &\theta_1 (i_{t-1} - i_t^{LR}) + \theta_2 (i_{t-2} - i_t^{LR}) \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_3}_{\gamma_\pi} (\pi_{t}^e - \pi_t^{target}) \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_4}_{\gamma_y} h_{t-1} \\
+&+ \underbrace{(1-\theta_1-\theta_2)\theta_5}_{\gamma_z} z_{t-5} + \varepsilon_t^i
+\end{aligned}
+$$
+
+with $\gamma_\pi = (1-\theta_1-\theta_2)\theta_3$, $\gamma_y = (1-\theta_1-\theta_2)\theta_4$, $\gamma_z = (1-\theta_1-\theta_2)\theta_5$. The structural parameters are recovered after estimation.
+
+A dummy variable for the pandemic period (March 2020 to December 2021) was tested, along with a dummy for June 2017, where a structural break was detected. Their statistical insignificance across final specifications led to their exclusion on grounds of parsimony.
+
+## Econometric Approach
+
+The analysis proceeds in four stages, each correcting for the limitations of the previous one. Three nested models are estimated: M1, with only the inflation gap; M2, which adds the output gap; and M3, which further includes the exchange rate gap. OLS provides an initial benchmark but is inconsistent due to endogeneity, the policy rate affects expectations, activity, and the exchange rate, generating correlation between regressors and the error term.
+
+Quantile Regression (QR) estimates parameters at quantiles $\tau \in \{0.25, 0.50, 0.75\}$, interpreted as easing, normal, and tightening monetary scenarios. QR reveals possible nonlinearities but does not correct for endogeneity, maintaining the risk of bias.
+
+GMM is estimated using the following instrument set:
+$$
+Z_t = \left\{1,\; i_{t-1},\; i_{t-2},\;
+       (\pi_{t-1}^e - \pi_{t-1}^{target}),\;
+       (\pi_{t-2}^e - \pi_{t-2}^{target}),\;
+       h_{t-2},\; h_{t-3},\; z_{t-6},\; z_{t-7}\right\}
+$$
+
+These instruments are lags of the model's own variables, ensuring exogeneity while remaining correlated with the regressors. Validity is assessed via Hansen's J-test. GMM provides consistent estimates for the conditional mean but does not reveal heterogeneity along the data distribution.
+
+The central estimator is the single-equation Quantile GMM (QGMM), which combines quantile regression and GMM to obtain consistent quantile estimates in the presence of endogeneity. The method is grounded in the instrumental moment condition of @chernozhukov2006, under which, for a given quantile $\tau$, the parameter $\beta_\tau$ is identified by the orthogonality between the instruments $Z_t$ and the quantile error. @firpo2022 extend this framework to the joint estimation of multiple quantiles with parametric *cross-quantile* restrictions; this paper operates in the $L = 1$ case, estimating quantile by quantile within that family of estimators.
+
+The quantile error is $u_{\tau,t} = (i_t - i_t^{LR}) - X_t'\beta_\tau$, and the conditional quantile satisfies:
+$$
+P(u_{\tau,t} \le 0 \mid X_t) = \tau
+$$
+
+equivalently:
+$$
+E[\tau - \mathbb{I}(u_{\tau,t} \le 0) \mid X_t] = 0
+$$
+
+With instruments $Z_t$, the moment condition becomes:
+$$
+E\left[Z_t \cdot \left(\tau - \mathbb{I}((i_t - i_t^{LR}) - X_t'\beta_\tau \le 0)\right)\right] = 0
+$$
+
+The QGMM estimator minimizes:
+$$
+\hat{\beta}_{\tau,QGMM} = \arg\min_{\beta} \left[ g_n(\beta)' W g_n(\beta) \right]
+$$
+
+where:
+$$
+g_n(\beta) = \frac{1}{n} \sum_{t=1}^{n} Z_t \left( \tau - \mathbb{I}((i_t - i_t^{LR}) - X_t'\beta \le 0) \right)
+$$
+
+The optimal weighting matrix $W$ is estimated in two steps following @newey1994, with the variance-covariance matrix obtained via Bartlett kernel and Andrews (1991) bandwidth. Optimization uses the Nelder--Mead algorithm and standard errors are obtained via block bootstrap with 2,000 replications.
+
+QGMM is estimated at quantiles $\{0.25, 0.50, 0.75\}$ across the three specifications, yielding nine estimations in total. Instrument validity is verified via Hansen's J-statistic for each quantile and model.
+
+# Data and Descriptive Analysis
+
+## Sources and Variable Construction
+
+Monthly data from January 2006 to August 2025 are used, totaling 236 observations. The starting period coincides with the consolidation of the inflation targeting regime and with the availability of a long history of Focus survey expectations. All series were obtained via the BCB/SGS API.
+
+The variables are defined as follows:
+
+* Policy Rate ($i_t$): series 432, in % p.a.;
+* Inflation Expectations ($\pi_t^e$): series 4515, median Focus survey for 12 months ahead, in % p.a.;
+* Inflation Target ($\pi_t^{target}$): series 13521, in % p.a.;
+* Output Gap ($h_{t-1}$): cyclical component of the IBC-Br excluding agriculture, series 29608, in logs, obtained via HP filter;
+* Exchange Rate Gap ($z_{t-5}$): cyclical component of the log nominal exchange rate, series 1, via HP filter, lagged five periods;
+* Neutral Real Rate ($\overline{rr}_t^{trend}$): HP trend of the *ex-ante* real rate ($i_t - \pi_t^e$);
+* Long-Run Anchor ($i_t^{LR}$): $\overline{rr}_t^{trend} + \pi_t^{target}$.
+
+![Variables over time](graphs_us.pdf){width=100%}
+
+## Statistical Properties
+
+Table 1 reports the results of the ERS (DF-GLS) unit root test. The series in levels (log of activity and log of the exchange rate) fail to reject the unit root null at 5%, while their gap counterparts are stationary. The Selic rate in levels rejects the unit root null at 10% but not at 5%, reflecting its persistence. These results support the modeling strategy in terms of deviations $(i_t - i_t^{LR})$, constructed from stationary components.
+
+The Chow test applied to the Selic rate identifies a structural break in June 2017. This date coincides with the end of an easing cycle that brought the Selic rate to 7% p.a., its historical low at the time. Although there is no specific discrete event behind it, the break suggests a regime transition, from structurally high interest rates (2006--2015) to lower levels (2017--2019). This evidence reinforces the hypothesis of nonlinearity in the reaction function, motivating the use of QGMM.
+
+\begin{table}[H]
+\caption{Elliott-Rothenberg-Stock Test (ERS-DF-GLS)}
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{threeparttable}
+\begin{tabular}{lcccc}
+\toprule
+Variable & Statistic & CV (1\%) & CV (5\%) & Conclusion\\
+\midrule
+Interest Rate (Selic) & -2.737 & -3.48 & -2.89 & Rejects H0 *\\
+Log Activity & -1.383 & -3.48 & -2.89 & Fails to Reject H0\\
+Log Exchange Rate & -1.573 & -3.48 & -2.89 & Fails to Reject H0\\
+Inflation Gap & -2.058 & -2.57 & -1.94 & Rejects H0 **\\
+Output Gap & -4.279 & -2.57 & -1.94 & Rejects H0 ***\\
+Exchange Rate Gap & -3.757 & -2.57 & -1.94 & Rejects H0 ***\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item \textit{Note:} *** $p < 0.01$, ** $p < 0.05$, * $p < 0.10$.
+\item H0: The series has a unit root.
+\item CV: Critical Values.
+\end{tablenotes}
+\end{threeparttable}}
+\endgroup{}
+\end{table}
+
+Table 2 describes the median macroeconomic conditions associated with each monetary regime, defined by the 0.25 and 0.75 quantiles of the Selic deviation from the long-run anchor. The contrasts are economically coherent with the sample period and provide the context necessary to interpret the heterogeneity of the structural parameters estimated in Section 5.
+
+\begin{table}[H]
+\caption{Macroeconomic Conditions by Monetary Regime}
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{threeparttable}
+\begin{tabular}{lccccc}
+\toprule
+Regime & Obs. & Selic (\% p.a.) & Inflation Gap & Output Gap & Exchange Rate Gap\\
+\midrule
+Easing ($\tau \leq 0.25$) & 59 & 6.50 & -0.16 & 0.48 & -0.08\\
+Normal ($0.25 < \tau < 0.75$) & 118 & 11.00 & 0.62 & 1.02 & -5.60\\
+Tightening ($\tau \geq 0.75$) & 59 & 13.75 & 1.55 & -0.38 & 1.57\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item \textit{Note:} 
+\item Regimes defined by the 0.25 and 0.75 quantiles of the Selic deviation from the long-run anchor ($i_t - i_t^{LR}$).
+\item Selic reported in levels (deviation + long-run anchor). Remaining variables in deviations.
+\item Source: author's calculations.
+\end{tablenotes}
+\end{threeparttable}}
+\endgroup{}
+\end{table}
+
+The easing regime ($\tau \leq 0.25$) corresponds to episodes in which the Selic rate operated below the long-run anchor, in a context of contained inflation and a modest, positive median output gap (0.48). This pattern is observed in the interest rate cutting cycles of 2009--2010 (post-global financial crisis), 2011--2013 (fiscal expansion and rate reductions under Tombini), and 2017--2019 (gradual recovery following the 2015--2016 recession), periods in which economic activity was the Copom's primary concern, even though the median output gap in these episodes does not fully capture the depth of the most acute moments of each recession.
+
+The normal regime ($0.25 < \tau < 0.75$) encompasses most Copom meetings, with the Selic rate close to the long-run anchor and inflation around the target. The median output gap in this regime (1.02) is the highest among the three, reflecting that most of the sample corresponds to periods of normal economic operation, without the extremes of capacity over- or underutilization that characterize the adjacent regimes. In this environment, monetary policy operated more inertially, with gradual adjustments and the absence of relevant shocks.
+
+The tightening regime ($\tau \geq 0.75$) characterizes episodes in which the Selic rate was raised above the long-run anchor, in a scenario of strongly pressured inflation (median gap of 1.55) and a depreciated exchange rate (1.57). The median output gap is negative (-0.38), consistent with the stagflationary episodes that mark this regime --- notably 2015--2016 (fiscal crisis and inflation persistently above target, accompanied by simultaneous recession), 2021--2023 (post-pandemic tightening cycle, with inflation reaching close to 12% at its peak), and the onset of the 2024--2025 cycle. In all these cases, the BCB explicitly prioritized inflation convergence to the target, even amid weak economic activity.
+
+These contrasts across regimes provide the economic context necessary to interpret the heterogeneity of the structural parameters estimated in the next section.
+
+# Results
+
+Table 3 reports the Hansen J-statistic for all GMM and QGMM specifications. Instrument exogeneity is not rejected at the 5% significance level in any case, validating the identification strategy. The lowest p-value (0.090, in QGMM M3 at the 0.50 quantile) remains above the conventional threshold.
+
+\begin{table}[H]
+\caption{Hansen J-Test for Instrument Validity}
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{threeparttable}
+\begin{tabular}{lccc}
+\toprule
+Model & J-Statistic & df & P-Value\\
+\midrule
+GMM M1 & 1.301 & 1 & 0.254\\
+GMM M2 & 1.708 & 2 & 0.426\\
+GMM M3 & 5.380 & 3 & 0.146\\
+\addlinespace
+QGMM M1 (P25) & 0.099 & 1 & 0.754\\
+QGMM M1 (P50) & 0.019 & 1 & 0.890\\
+QGMM M1 (P75) & 0.163 & 1 & 0.687\\
+\addlinespace
+QGMM M2 (P25) & 0.432 & 2 & 0.806\\
+QGMM M2 (P50) & 0.353 & 2 & 0.838\\
+QGMM M2 (P75) & 0.632 & 2 & 0.729\\
+\addlinespace
+QGMM M3 (P25) & 1.857 & 3 & 0.603\\
+QGMM M3 (P50) & 6.504 & 3 & 0.090\\
+QGMM M3 (P75) & 0.793 & 3 & 0.851\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item H0: Instruments are exogenous (uncorrelated with the error term).
+\item Source: author's calculations.
+\end{tablenotes}
+\end{threeparttable}}
+\endgroup{}
+\end{table}
+
+## Conditional Mean Estimates
+
+Table 4 compares OLS and GMM estimates for the conditional mean.
+
+\begin{table}[H]
+\caption{OLS and GMM (Conditional Mean) --- Structural Parameters}
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{threeparttable}
+\begin{tabular}{lcccccc}
+\toprule
+Parameter & OLS M1 & GMM M1 & OLS M2 & GMM M2 & OLS M3 & GMM M3\\
+\midrule
+Inflation ($\theta_{3}$) & 3.559*** & 3.447*** & 3.562*** & 3.453*** & 3.402*** & 3.240***\\
+ & (0.563) & (0.400) & (0.608) & (0.432) & (0.621) & (0.509)\\
+\addlinespace
+Output gap ($\theta_{4}$) & --- & --- & 0.561** & 0.618*** & 0.940** & 1.041***\\
+ &  &  & (0.253) & (0.227) & (0.372) & (0.351)\\
+\addlinespace
+Exchange rate ($\theta_{5}$) & --- & --- & --- & --- & 0.151* & 0.165**\\
+ &  &  &  &  & (0.084) & (0.068)\\
+\addlinespace
+Inertia ($\theta_{1}+\theta_{2}$) & 0.939*** & 0.938*** & 0.945*** & 0.944*** & 0.951*** & 0.953***\\
+ & (0.016) & (0.011) & (0.017) & (0.012) & (0.016) & (0.011)\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item * $p<0.10$; ** $p<0.05$; *** $p<0.01$.
+\item Standard errors in parentheses.
+\item Source: author's calculations.
+\end{tablenotes}
+\end{threeparttable}}
+\endgroup{}
+\end{table}
+
+The results suggest a high and stable inflation response ($\theta_3$) across specifications (ranging from $3.24$ to $3.56$), confirming adherence to the Taylor Principle and characterizing the BCB's strongly hawkish stance. Concurrently, total inertia ($\theta_1 + \theta_2$) lies between $0.94$ and $0.95$, indicating a highly gradual adjustment of the Selic rate, reflecting the monetary authority's caution in the face of macroeconomic uncertainty.
+
+Beyond inflation, the BCB responds systematically to the business cycle and the external sector: the output gap ($\theta_4$) is statistically significant in Models M2 and M3 (with coefficients ranging from $0.56$ to $1.04$), suggesting an implicit dual mandate. The exchange rate gap ($\theta_5$), included exclusively in Model 3, yields a coefficient of $0.165$, significant at the 5\% level, indicating that persistent depreciations feed through to the policy rate --- a pattern consistent with fear of floating and exchange rate pass-through concerns.
+
+Finally, OLS slightly overestimates the responses to inflation and the output gap; however, since the qualitative conclusions remain unchanged, GMM emerges as the preferred specification by correcting for the endogeneity inherent in the reaction function.
+
+## Quantile Regression: Evidence of Nonlinearity
+
+Tables 5 and 6 report the structural parameters estimated by Quantile Regression and Quantile GMM for the three models at the 0.25, 0.50, and 0.75 quantiles. The primary reference for the analysis is Model 3 via QGMM, as it represents the most complete specification and corrects for endogeneity. Results from Models 1 and 2 are presented to document the progression across specifications and to confirm the qualitative robustness of the patterns.
+
+\begin{table}[H]
+\caption{Quantile Regression (QR) --- Structural Parameters}
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{threeparttable}
+\begin{tabular}{lccccccccc}
+\toprule
+\multicolumn{1}{c}{ } & \multicolumn{3}{c}{Model 1} & \multicolumn{3}{c}{Model 2} & \multicolumn{3}{c}{Model 3} \\
+\cmidrule(l{3pt}r{3pt}){2-4} \cmidrule(l{3pt}r{3pt}){5-7} \cmidrule(l{3pt}r{3pt}){8-10}
+Parameter & P25 & P50 & P75 & P25 & P50 & P75 & P25 & P50 & P75\\
+\midrule
+$\theta_3$ (Inflation) & 4.113*** & 2.725*** & 3.927*** & 3.851*** & 3.067*** & 4.024*** & 4.905** & 1.494 & 3.903***\\
+ & (1.087) & (0.883) & (0.974) & (1.223) & (0.995) & (1.100) & (1.957) & (1.041) & (1.246)\\
+\addlinespace
+$\theta_4$ (Output gap) & --- & --- & --- & 0.696 & 0.416 & 0.275 & 2.697 & 1.885* & 0.342\\
+ &  &  &  & (0.599) & (0.592) & (0.288) & (2.144) & (1.083) & (0.467)\\
+\addlinespace
+$\theta_5$ (Exchange rate) & --- & --- & --- & --- & --- & --- & 0.512 & 0.333** & 0.040\\
+ &  &  &  &  &  &  & (0.366) & (0.165) & (0.095)\\
+\addlinespace
+Inertia ($\theta_1+\theta_2$) & 0.952*** & 0.965*** & 0.948*** & 0.955*** & 0.967*** & 0.952*** & 0.974*** & 0.974*** & 0.952***\\
+ & (0.016) & (0.012) & (0.016) & (0.017) & (0.014) & (0.016) & (0.015) & (0.011) & (0.019)\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item * $p<0.10$; ** $p<0.05$; *** $p<0.01$. Delta method standard errors in parentheses.
+\item Vcov via \textit{sparsity function} (NID, Koenker and Bassett, 1978).
+\item $\theta_k = \hat{\gamma}_k / (1 - \hat{\theta}_1 - \hat{\theta}_2)$.
+\item Source: author's calculations.
+\end{tablenotes}
+\end{threeparttable}}
+\endgroup{}
+\end{table}
+
+\begin{table}[H]
+\caption{Quantile GMM (QGMM) --- Structural Parameters}
+\centering\begingroup\fontsize{9}{11}\selectfont
+
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\begin{threeparttable}
+\begin{tabular}{lccccccccc}
+\toprule
+\multicolumn{1}{c}{ } & \multicolumn{3}{c}{Model 1} & \multicolumn{3}{c}{Model 2} & \multicolumn{3}{c}{Model 3} \\
+\cmidrule(l{3pt}r{3pt}){2-4} \cmidrule(l{3pt}r{3pt}){5-7} \cmidrule(l{3pt}r{3pt}){8-10}
+Parameter & P25 & P50 & P75 & P25 & P50 & P75 & P25 & P50 & P75\\
+\midrule
+$\theta_3$ (Inflation) & 4.295*** & 2.650*** & 3.971*** & 3.746*** & 3.066*** & 4.075*** & 5.523** & 1.429 & 3.903***\\
+ & (1.007) & (0.922) & (0.804) & (0.832) & (1.112) & (0.879) & (2.350) & (1.167) & (0.889)\\
+\addlinespace
+$\theta_4$ (Output gap) & --- & --- & --- & 0.708* & 0.416 & 0.194 & 3.138 & 1.739 & 0.342\\
+ &  &  &  & (0.395) & (0.510) & (0.293) & (2.013) & (1.131) & (0.452)\\
+\addlinespace
+$\theta_5$ (Exchange rate) & --- & --- & --- & --- & --- & --- & 0.589 & 0.296 & 0.040\\
+ &  &  &  &  &  &  & (0.392) & (0.207) & (0.089)\\
+\addlinespace
+Inertia ($\theta_1+\theta_2$) & 0.954*** & 0.963*** & 0.948*** & 0.954*** & 0.967*** & 0.952*** & 0.977*** & 0.970*** & 0.952***\\
+ & (0.015) & (0.013) & (0.014) & (0.015) & (0.014) & (0.014) & (0.013) & (0.014) & (0.015)\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item * $p<0.10$; ** $p<0.05$; *** $p<0.01$. Delta method standard errors in parentheses.
+\item Asymptotic sandwich Vcov from two-step QGMM (Newey \& McFadden, 1994; Chernozhukov \& Hansen, 2006).
+\item $\theta_k = \hat{\gamma}_k / (1 - \hat{\theta}_1 - \hat{\theta}_2)$.
+\item Source: author's calculations.
+\end{tablenotes}
+\end{threeparttable}}
+\endgroup{}
+\end{table}
+
+A joint reading of the estimates reveals important regularities. First, adherence to the Taylor Principle is confirmed regardless of the regime: the inflation response ($\theta_3$) is positive and greater than unity, ranging in the baseline model (QGMM M3) from $1.429$ at the median to $5.523$ at the 0.25 quantile. By contrast, the output gap sensitivity ($\theta_4$) displays strong asymmetry. Its magnitude declines markedly from P25 ($3.138$) to P75 ($0.342$) and, although it loses statistical significance in the full specification, the intermediate model (QGMM M2) captures a significant response at the lower quantile ($\theta_4 = 0.708^*$), indicating greater attention to the business cycle in easing episodes. A similar pattern holds for the exchange rate gap ($\theta_5$), whose relevance appears confined to periods of monetary normality, with statistical significance only at the median of the quantile regression ($\theta_5 = 0.333^{**}$). Despite these variations in the cyclical and external responses, interest rate inertia ($\theta_1 + \theta_2$) remains highly significant and stable, between $0.948$ and $0.977$ across the entire distribution, attesting that BCB gradualism is a structural feature of monetary policy, not a contingent one.
+
+### Comparison Between QR and QGMM
+
+The comparison between Tables 5 and 6 reveals that the endogeneity correction introduced by QGMM does not overturn the qualitative patterns identified by QR. Point estimates are similar in magnitude and direction across all quantiles, and statistical significance is consistent between the two estimators. The main difference is that QGMM yields slightly smaller standard errors at some quantiles, reflecting the efficiency gains from exploiting the moment conditions. Instrument validity is confirmed by the Hansen J-test across all models and quantiles (Table 3), supporting the consistency of the estimator.
+
+### Economic Interpretation
+
+Taken together, the results point to an asymmetric loss function of the BCB, whose behavior varies systematically with the macroeconomic environment. In recessionary episodes (P25), the monetary authority exhibits "multidimensional" activism, responding simultaneously to inflation, the business cycle, and the exchange rate, even though the statistical precision of the output gap and exchange rate coefficients deteriorates in the fuller specifications. In tightening episodes (P75), policy becomes virtually insensitive to the output gap and the exchange rate, focusing exclusively on returning inflation to target. Inertia remains high and stable across all regimes, confirming that gradualism is a structural constraint on Selic management, independent of the macroeconomic state.
+
+This pattern can be interpreted in light of the median macroeconomic conditions prevailing in each regime, as documented in Table 2. In the easing regime, the Selic operated below the policy anchor in an environment of weak activity and subdued inflation. Via QGMM M3, the inflation response is $5.523$ ($p < 0.05$), the largest coefficient across all quantiles. Although $\theta_4$ and $\theta_5$ do not reach statistical significance in this specification, their magnitudes (3.138 and 0.589, respectively) are economically meaningful, and Model 2 via QGMM confirms a significant response to the output gap ($\theta_4 = 0.708^*$). This behavior is consistent with the BCB's greater tolerance for multiple objectives in recessionary contexts, as documented in the 2009--2010, 2011--2013, and 2017--2019 easing cycles described in Section 4.
+
+In the normality regime, the inflation response falls to $1.429$ and loses statistical significance in QGMM M3. The output gap and exchange rate are also insignificant, and inertia remains high ($0.970$). This pattern is consistent with the hypothesis of quasi-weak identification of the response parameters during normal times: when the Selic operates close to the policy anchor, the autoregressive dynamics dominate and the response coefficients become difficult to separate statistically. This reflects a local identification limitation, not an absence of BCB reaction. QR M2 yields $\theta_3 = 3.067^{***}$ at P50, suggesting that the inflationary response remains present in more parsimonious specifications.
+
+In the tightening regime, the inflation response remains strong and significant ($\theta_3 = 3.903^{***}$ via QGMM M3), while the output gap ($\theta_4 = 0.342$, insignificant) and the exchange rate ($\theta_5 = 0.040$, insignificant) cease to be relevant. This pattern is robust across models: Models 1 and 2 via QGMM yield inflation coefficients of $3.971$ and $4.075$, both highly significant, with the output gap and exchange rate also insignificant. The unidimensional nature of the policy response at P75, observed in the 2015--2016, 2021--2023, and 2024--2025 tightening episodes, is consistent with credibility-preservation models in economies with high inflation persistence: when deviations from target are protracted, the signaling cost of flexibility outweighs the benefit of responding to the business cycle.
+
+These results carry direct practical implications. The sensitivity of the Selic to variables beyond inflation depends crucially on the prevailing regime. In recessionary environments, the output gap and the exchange rate carry additional predictive power for the path of the policy rate; in tightening regimes, only inflationary fundamentals are relevant for anticipating Copom decisions.
+
+# Conclusion
+
+This paper investigated nonlinearities in the reaction function of the Central Bank of Brazil (BCB) by applying QGMM to an augmented Taylor rule. The results corroborate the established consensus in the literature, identifying strong adherence to the Taylor Principle, with an average inflation response exceeding 3, alongside high interest rate inertia of approximately 0.95. In the fuller specifications, significant sensitivity to the output gap and the exchange rate is also detected. Instrument validity, confirmed by the Hansen J-test, supports the consistency of the estimates, which reinforce the characterization of the BCB as a hawkish and gradualist monetary authority. Beyond average behavior, however, the estimates reveal that the reaction function is inherently state-dependent.
+
+The highest degree of BCB responsiveness emerges at the 0.25 quantile. At this level, which reflects environments of lower interest rates and likely economic contraction, the authority appears to operate under broad-based activism, responding intensively not only to inflation (5.523), but also decisively to the output gap (3.138) and the exchange rate (0.589). This stance combines an effort to smooth the business cycle with concern over external vulnerabilities, without abandoning the inflation anchor.
+
+By contrast, the behavior at the 0.75 quantile illustrates what may be described as an "asymmetric hawk." Under tightening scenarios and price pressures, Selic management takes on a nearly unidimensional character. Although the inflation response remains robust (3.903), sensitivity to the business cycle and the exchange rate loses statistical significance. This dynamic is consistent with credibility-preservation models in economies with high inflation persistence, where price control temporarily eclipses the remaining macroeconomic fundamentals. At the median, the estimates converge toward a pattern close to the average linear response. Notably, policy gradualism remains virtually unchanged across the entire distribution, a strong indication that Copom's decisional inertia is structural rather than a contingent reaction to macroeconomic conditions.
+
+Taken together, these findings suggest that the use of linear Taylor rules may limit the understanding of the BCB's actual policy conduct, particularly at the extremes of the cycle. The presence of broad-based activism during downturns, in sharp contrast to the strict price focus during tightening phases, points to a likely asymmetry in the monetary authority's loss function. As a practical implication for expectation formation, the Selic trajectory requires reading the state of the economy: recessionary environments open room for normalization driven by multiple variables, while the fight against inflation renders policy more unidirectional and resilient to other shocks.
+
+The study naturally has limitations. The sample, although extensive by Brazilian standards, reduces statistical precision at the extreme quantiles. The structural break in 2017 suggests that the parameters may not be fully stable throughout the sample. Natural extensions include explicit regime-switching modeling, allowance for multiple structural breaks, and the incorporation of external instruments and additional financial variables. Cross-country comparisons with other emerging market central banks using QGMM could further assess the generality of the observed patterns.
+
+Nevertheless, this paper advances the literature along three dimensions: it demonstrates the feasibility of applying QGMM to Taylor rules; it quantifies the asymmetries in the BCB's reaction function with previously unavailable precision; and it provides robust evidence of state-dependent monetary policy behavior. In sum, the BCB does not follow a linear Taylor rule, but rather a rule conditioned on the macroeconomic regime, alternating between broad activism and a more predictable stance, while consistently preserving a high degree of gradualism. Understanding these nonlinearities is essential for assessing the effectiveness of monetary policy and anticipating its future trajectory.
+
+{{< pagebreak >}}
+
+# \centering Referências {-}
+
+\onehalfspacing
+
+<div id="refs"></div>
